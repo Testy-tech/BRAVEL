@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 import type { Database } from "@/types/database";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
@@ -11,6 +12,10 @@ import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
  * Create a new client per request; never share one between requests.
  */
 export async function createClient() {
+  // supabase-js reads the clock (token expiry), which Cache Components does not allow while
+  // prerendering the per-session App Shell. connection() keeps Supabase work at request time.
+  // It resolves immediately in Server Actions and Route Handlers.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(getSupabaseUrl(), getSupabaseAnonKey(), {
