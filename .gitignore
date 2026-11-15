@@ -40,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# legal data pipeline
+/data/raw/*
+!/data/raw/_samples/
+/data/preview/
+/scripts/.venv/
+__pycache__/
+*.pyc

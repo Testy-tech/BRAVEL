@@ -1,0 +1,33 @@
+# Example manifest entries. Copy entries into data/manifest.yaml and adjust them.
+# File paths are relative to the data/ folder. Required for every entry: slug, file, doc_type,
+# jurisdiction, title, source_name, licence. Cases also need a court.
+#
+# Jurisdiction rule: federal statutes, the Supreme Court and the Court of Appeal -> NG;
+# Lagos State laws and Lagos State High Court / Magistrates' decisions -> NG-LA.
+
+- slug: ng-la-tenancy-law-2011
+  file: raw/lagos-tenancy-law-2011.pdf
+  doc_type: statute
+  jurisdiction: NG-LA            # jurisdiction code from the jurisdictions table
+  title: Tenancy Law of Lagos State 2011
+  short_title: Tenancy Law 2011
+  year: 2011
+  status: in_force
+  source_name: Lagos State Ministry of Justice
+  source_url: https://example.org/...
+  licence: Government publication
+
+- slug: ng-sc-example-v-example-2015
+  file: raw/example-v-example.html
+  doc_type: case
+  jurisdiction: NG               # Supreme Court / Court of Appeal = NG
+  title: Example v Example
+  court: Supreme Court of Nigeria
+  decision_date: 2015-06-12
+  suit_number: SC.123/2010
+  citation: ""
+  judges: ["Justice A", "Justice B"]
+  status: unknown
+  source_name: NigeriaLII
+  source_url: https://nigerialii.org/...
+  licence: CC BY-NC 4.0

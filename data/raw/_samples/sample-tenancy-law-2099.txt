@@ -1,0 +1,128 @@
+FICTIONAL SAMPLE DOCUMENT - NOT REAL LAW
+This text was written to test the ingestion pipeline. It is not the law of Lagos State or of any other place, and nothing in it may be relied on.
+
+SAMPLE TENANCY (DEMONSTRATION) LAW 2099
+
+ARRANGEMENT OF SECTIONS
+
+PART I - PRELIMINARY
+1. Short title and commencement
+2. Application
+3. Interpretation
+
+PART II - TENANCY AGREEMENTS
+4. Tenancy agreements to be in writing
+5. Rent in advance
+6. Receipts for rent
+7. Security deposits
+8. Duties of the landlord
+9. Duties of the tenant
+
+PART III - NOTICES AND RECOVERY OF PREMISES
+10. Notice of intention to recover possession
+11. Service of notices
+12. Expiry of fixed term
+13. Length of notice to quit
+14. Form of notice to quit
+15. Citation
+
+SCHEDULES
+FIRST SCHEDULE - Forms
+
+A LAW TO PROVIDE A FICTIONAL FRAMEWORK FOR THE LETTING OF PREMISES, WRITTEN ONLY TO TEST A DOCUMENT INGESTION PIPELINE, AND FOR CONNECTED PURPOSES
+
+[Commencement: 1 January 2099]
+
+BE IT ENACTED by the Sample House of Assembly as follows:
+
+PART I
+PRELIMINARY
+
+Short title and commencement
+1. This Law may be cited as the Sample Tenancy (Demonstration) Law 2099 and shall come into force on the first day of January 2099.
+
+Application
+2. (1) This Law applies to every premises let for residential or business purposes within the sample area described in this Law.
+(2) This Law does not apply to premises let for agricultural purposes, to hotels, or to premises owned by an educational institution and let to its students.
+
+Interpretation
+3. In this Law, unless the context otherwise requires -
+"landlord" means the person entitled to the immediate reversion of the premises;
+"premises" means any building, flat or room let for occupation, together with any land let with it;
+"tenant" means a person who occupies premises under a tenancy agreement, whether written or oral; and
+"notice to quit" means a written notice given by a landlord to a tenant, or by a tenant to a landlord, to bring a tenancy to an end.
+
+PART II
+TENANCY AGREEMENTS
+
+Tenancy agreements to be in writing
+4. (1) Every tenancy agreement for a term of more than one month shall be in writing and signed by the landlord and the tenant.
+(2) A landlord who fails to give the tenant a copy of the signed agreement within fourteen days of signing commits an offence under this sample Law.
+
+Rent in advance
+5. (1) A landlord shall not demand or receive rent in advance of more than four months from a sitting monthly tenant.
+(2) A landlord shall not demand or receive rent in advance of more than eight months from a new yearly tenant.
+(3) Any person who contravenes this section is liable on conviction to a fine equal to the excess rent received.
+
+Receipts for rent
+6. A landlord shall issue a written receipt for every payment of rent, stating the date, the amount paid and the period covered by the payment.
+
+Security deposits
+7. (1) A landlord may require a security deposit not exceeding one month's rent.
+(2) The deposit shall be refunded to the tenant within twenty-one days after the tenant gives up possession, less any reasonable cost of repairing damage caused by the tenant.
+
+Duties of the landlord
+8. A landlord shall -
+(a) keep the structure and exterior of the premises in good repair;
+(b) allow the tenant quiet enjoyment of the premises; and
+(c) not enter the premises without giving the tenant at least forty-eight hours' written notice, except in an emergency.
+
+Duties of the tenant
+9. (1) A tenant shall pay the rent reserved on the days and in the manner agreed in the tenancy agreement. Where no day is agreed, rent shall be payable in advance on the first day of each period of the tenancy, and the tenant shall be entitled to a written receipt for each payment as provided in section 6 of this Law. The obligation to pay rent continues for as long as the tenancy continues, whether or not the tenant is in actual occupation of the premises, and whether or not the landlord has carried out any repairs which the landlord is required to carry out under this Law.
+(2) A tenant shall keep the interior of the premises, including the doors, windows, sanitary fittings and electrical fittings, in good and clean condition, fair wear and tear excepted. Where the tenant, a member of the tenant's household or a visitor of the tenant causes damage to the premises beyond fair wear and tear, the tenant shall repair the damage within a reasonable time or shall pay the landlord the reasonable cost of the repair, which may be deducted from any security deposit held by the landlord in accordance with section 7 of this Law.
+(3) A tenant shall not make any structural alteration or addition to the premises without the prior written consent of the landlord, which consent shall not be unreasonably withheld. Where the landlord consents to an alteration, the landlord may require the tenant to restore the premises to their original condition at the end of the tenancy, unless the tenancy agreement provides otherwise, and the tenant shall not be entitled to compensation for any improvement unless the landlord has agreed in writing to pay such compensation.
+(4) A tenant shall not assign the tenancy, sublet the whole or any part of the premises, or part with possession of the premises, without the prior written consent of the landlord. Any assignment, subletting or parting with possession made without such consent shall not bind the landlord, and the landlord may treat it as a breach of the tenancy agreement for the purposes of Part III of this Law.
+(5) A tenant shall use the premises only for the purpose for which they were let and shall not use them, or allow them to be used, for any illegal or immoral purpose or in a manner which causes a nuisance or annoyance to the occupiers of neighbouring premises. A tenant who carries on a business in premises let for residential purposes without the consent of the landlord commits a breach of this subsection.
+(6) A tenant shall permit the landlord or the landlord's agent, at reasonable times and after notice given in accordance with section 8 of this Law, to enter and view the state of repair of the premises, to carry out repairs which the landlord is required or permitted to carry out, and, during the last two months of the tenancy, to show the premises to prospective tenants or purchasers.
+(7) At the end of the tenancy the tenant shall give up possession of the premises in the same state of repair and condition as they were in at the beginning of the tenancy, fair wear and tear excepted, and shall return all keys to the landlord. A tenant who remains in possession after the tenancy has been lawfully determined becomes a tenant at sufferance and is liable to pay mesne profits for the period of the holding over, in addition to any other remedy available to the landlord under this Law.
+(8) Nothing in this section shall be construed as relieving the landlord of any duty imposed on the landlord by section 8 of this Law or by the tenancy agreement, and where the landlord is in breach of such a duty the tenant may, after giving the landlord fourteen days' written notice of the breach, carry out the necessary repairs and recover the reasonable cost from the landlord, or deduct it from future rent, provided that the tenant keeps receipts for the cost of the repairs.
+(9) A tenant shall notify the landlord in writing, as soon as reasonably practicable, of any defect in the structure or exterior of the premises which comes to the tenant's notice and which the landlord is required to repair under section 8 of this Law. A tenant who fails to give such notice shall not be entitled to recover from the landlord the cost of any further damage to the tenant's goods which results from the delay, but the failure shall not otherwise affect the landlord's duty to repair.
+(10) Where premises are let to two or more persons jointly, each of them is jointly and severally liable for the obligations of the tenant under this section, and a notice served on any one of them under Part III of this Law shall be treated as served on all of them, unless the tenancy agreement expressly provides that notices must be served on each joint tenant separately.
+
+PART III
+NOTICES AND RECOVERY OF PREMISES
+
+Notice of intention to recover possession
+10. Where a tenancy has been determined by notice to quit or by the expiry of a fixed term, the landlord shall, before applying to court, serve on the tenant a written notice of the landlord's intention to apply to recover possession, giving the tenant not less than ten days to deliver up possession.
+
+Service of notices
+11. A notice under this Law may be served personally on the tenant, by leaving it with an adult member of the tenant's household at the premises, or, where neither is possible, by pasting it on a conspicuous part of the premises.
+
+Expiry of fixed term
+12. Where a tenancy is for a fixed term, no notice to quit is required at the end of the term, but the landlord shall still serve the notice of intention to recover possession required by section 10.
+
+Length of notice to quit
+13. (1) Where there is no stipulation as to the notice to be given by either party to determine a tenancy, the following periods of notice shall be given -
+(a) in the case of a weekly tenancy, a minimum of two weeks' notice;
+(b) in the case of a monthly tenancy, a minimum of two months' notice;
+(c) in the case of a quarterly tenancy, a minimum of four months' notice; and
+(d) in the case of a yearly tenancy, a minimum of nine months' notice.
+(2) A notice to quit under this section shall expire on the last day of a period of the tenancy.
+(3) The periods in subsection (1) of this section are fictional and are used only to test the search pipeline.
+
+Form of notice to quit
+14. A notice to quit shall be in writing, shall be signed by the landlord or the landlord's agent, and may be in the form set out in the First Schedule to this Law.
+
+Citation
+15. This Law may be cited as the Sample Tenancy (Demonstration) Law 2099.
+
+FIRST SCHEDULE
+FORMS
+
+Form TL-S1 - Notice to quit (sample)
+1. Name of landlord: ______________________
+2. Name of tenant: ______________________
+3. Address of premises: ______________________
+4. Date on which possession is to be given up: ______________________
+To the tenant named above: I, the landlord named above, hereby give you notice to quit and deliver up possession of the premises described above on the date stated.
+Signed: ______________________ (Landlord / Agent)

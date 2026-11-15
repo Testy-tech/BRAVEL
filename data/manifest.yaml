@@ -1,0 +1,3 @@
+# Legal library manifest: one entry per document. See data/manifest.example.yaml for the format.
+# File paths are relative to this folder (put files in data/raw/, which is git-ignored).
+[]

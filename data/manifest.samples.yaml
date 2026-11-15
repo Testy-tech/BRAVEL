@@ -1,0 +1,28 @@
+# FICTIONAL sample documents for testing the pipeline. Not real law.
+#   python scripts/ingest/ingest.py --manifest data/manifest.samples.yaml --dry-run
+# Remove them from the database after testing:
+#   python scripts/ingest/remove.py sample-ng-la-tenancy-law-2099 sample-ng-sc-tenant-v-demonstration-2098 --yes
+
+- slug: sample-ng-la-tenancy-law-2099
+  file: raw/_samples/sample-tenancy-law-2099.txt
+  doc_type: statute
+  jurisdiction: NG-LA
+  title: Sample Tenancy (Demonstration) Law 2099
+  short_title: Sample Tenancy Law 2099
+  year: 2099
+  status: in_force
+  source_name: Pipeline test samples
+  licence: Sample, not real law
+
+- slug: sample-ng-sc-tenant-v-demonstration-2098
+  file: raw/_samples/sample-tenant-v-demonstration-properties.html
+  doc_type: case
+  jurisdiction: NG
+  title: Sample Tenant v Demonstration Properties Ltd
+  court: Supreme Court of Nigeria (fictional)
+  decision_date: 2098-06-12
+  suit_number: SC.000/2097 (fictional)
+  judges: ["Sample JSC", "Demonstration JSC", "Example JSC"]
+  status: unknown
+  source_name: Pipeline test samples
+  licence: Sample, not real law
