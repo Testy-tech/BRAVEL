@@ -74,5 +74,66 @@ Under Authentication → URL Configuration:
   `https://<your-domain>/auth/callback` later)
 
 Email confirmation should be enabled (Authentication → Sign In / Providers → Email →
-"Confirm email"). Admin roles (`firm_admin`, `platform_admin`) are set manually with SQL, never
-by the app.
+"Confirm email"). Admin roles (`firm_admin`, `platform_admin`) are set by an operator with
+`scripts/admin/set_role.py` (see below) or SQL, never by the app.
+
+## Python scripts (legal data pipeline)
+
+The scripts in `scripts/` read `.env.local` from the repo root (`NEXT_PUBLIC_SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY`, `VOYAGE_API_KEY`). They need Python 3.10 or newer and use a virtual
+environment at `scripts/.venv` (git-ignored).
+
+### Set up the environment (once)
+
+Windows (PowerShell):
+
+```powershell
+py -3 -m venv scripts\.venv
+scripts\.venv\Scripts\python -m pip install --upgrade pip
+scripts\.venv\Scripts\python -m pip install -r scripts\requirements.txt
+```
+
+macOS / Linux:
+
+```bash
+python3 -m venv scripts/.venv
+scripts/.venv/bin/python -m pip install --upgrade pip
+scripts/.venv/bin/python -m pip install -r scripts/requirements.txt
+```
+
+The commands below use `python`; either activate the environment first
+(`scripts\.venv\Scripts\Activate.ps1` on Windows, `source scripts/.venv/bin/activate` on
+macOS/Linux) or call the venv's Python directly as above.
+
+### Make your account a platform admin
+
+Sign up in the app first, then:
+
+```bash
+python scripts/admin/set_role.py you@example.com platform_admin
+```
+
+Sign out and in again (or refresh) to see **Admin** in the user menu (`/admin/library`,
+`/admin/search`).
+
+### Add documents to the library
+
+1. Download the files by hand (no scraping) into `data/raw/` (git-ignored). Supported: PDF
+   with a text layer (scanned PDFs are skipped with a "needs OCR" warning), HTML, DOCX, TXT.
+2. Describe each file in `data/manifest.yaml` (format and examples in
+   `data/manifest.example.yaml`). `source_name` and `licence` are required. Store each
+   document against its most specific jurisdiction: federal Acts, the Supreme Court and the Court
+   of Appeal → `NG`; Lagos State laws and Lagos courts → `NG-LA`.
+3. Check the chunking before spending tokens, then run the pipeline:
+
+```bash
+python scripts/ingest/ingest.py --dry-run     # previews in data/preview/<slug>.md, no API calls, no writes
+python scripts/ingest/ingest.py               # embed and store new or changed documents
+python scripts/ingest/ingest.py --only <slug> # one document
+python scripts/ingest/ingest.py --force       # re-embed even if unchanged
+python scripts/ingest/search.py "notice to quit" --jurisdiction NG-LA   # test hybrid search
+python scripts/ingest/remove.py <slug> --yes  # delete a document and its passages
+```
+
+Fictional test documents live in `data/raw/_samples/` with their own manifest:
+`python scripts/ingest/ingest.py --manifest data/manifest.samples.yaml --dry-run`.

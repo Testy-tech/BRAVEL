@@ -69,8 +69,75 @@
   (token expiry), which Cache Components does not allow while prerendering, so this keeps all
   Supabase reads at request time.
 
+### Step 02: Legal data (library tables, ingestion pipeline, hybrid search), 2026-11-15
+
+- Migration `0002_legal_library.sql` (applied with `db push --remote`; types regenerated):
+  - the `vector` extension and three new enums
+  - the `legal_documents`, `legal_chunks` (HNSW + GIN indexes, generated `fts`) and
+    `ingestion_runs` tables
+  - the `is_platform_admin()` and `jurisdiction_scope()` functions
+  - `search_legal_chunks()`: hybrid full-text + semantic search merged with Reciprocal Rank Fusion
+  - RLS and grants
+- Python pipeline in `scripts/ingest/`:
+  - the `ingest.py` (`--dry-run`, `--only`, `--force`, `--manifest`), `search.py` and
+    `remove.py` commands
+  - modules for extraction, cleaning, chunking, embedding, storage and manifest validation
+  - `scripts/admin/set_role.py` sets user roles
+  - shared env loading lives in `scripts/common/env.py`
+- App:
+  - `src/lib/voyage.ts` embeds queries; `src/server/queries/legal-search.ts` (`searchLegal`)
+    is for step 03 to reuse
+  - library queries
+  - `/admin/library`, `/admin/library/[slug]` and `/admin/search`
+  - an Admin link in the user menu, shown to platform admins only
+  - `SourceCredit` (rule added to CLAUDE.md)
+- Tests, all run on the live project:
+  - Fictional samples in `data/raw/_samples/` (a statute as TXT, a judgment as HTML). PDF and
+    DOCX copies of the statute (scratchpad only, not committed) chunk identically. Page
+    headers and footers are removed from PDFs.
+  - A full run wrote 23 chunks and 4,554 tokens; a re-run skipped both documents.
+  - Search: "Section 13", the case name and "notice to quit" each rank the right passage
+    first. Lagos State results include federal documents; Germany returns none.
+  - 29 checks on `set_role.py`, `jurisdiction_scope`, RLS and the admin pages all passed.
+    Non-admins get a real 404 on `/admin`.
+  - The step 01 route checks still pass.
+  - The samples were deleted from the database afterwards. The two `ingestion_runs` rows from
+    the sample runs remain as history.
+- Notes and decisions:
+  - **Full-text side of search:** chunks matching *all* query terms (`websearch_to_tsquery`)
+    rank first, then chunks matching *some* terms. The spec's strict query alone ANDs every
+    word, so natural-language questions got no full-text matches. Exact queries still rank first.
+  - **Non-admin 404 comes from the proxy:** a `notFound()` inside a streamed layout returns
+    HTTP 200 (a "soft 404"). The admin layout still checks as well. The proxy also redirects
+    `/admin` to `/admin/library`.
+  - **Judgment labels:** only the court's own numbering is used ("Paras 12–15"). Unnumbered
+    passages are labelled "Passage N" so our counting can never be mistaken for the court's
+    in a citation. Paragraph numbering stops at a new opinion ("X, JSC:").
+  - **Statute sections:** sections longer than ~1,000 estimated tokens are split at subsection
+    boundaries ("Section 9(1)–(8)"). The table of contents is excluded from chunks.
+  - **Token counts:** estimated at 4 characters per token; Voyage reported ~10% fewer.
+  - **Skip check:** a document is skipped only if both the text checksum and a fingerprint
+    (pipeline version, model and chunk inputs) are unchanged. If only manifest metadata
+    changes, the row is updated without re-embedding. A failed write leaves a `pending:`
+    checksum, so the document is redone on the next run.
+  - **Shared config:** the embedding model is set in `scripts/ingest/config.py` and
+    `src/config/embeddings.ts`; keep the two in sync.
+  - **Extra test helpers:** the `--manifest` flag and `remove.py` were added so the samples
+    could be tested and then deleted.
+
+### Rule: legal sources
+
+- Every displayed legal passage shows `SourceCredit` (source and licence, linked).
+- Downloads are manual; no scraping. Respect each source's licence (NigeriaLII is
+  CC BY-NC 4.0).
+
 ## Later
 
+- Reranking (out of scope for step 02). Consider `hnsw.iterative_scan` once the library is large
+  and jurisdiction filters leave too few semantic candidates.
+- OCR for scanned PDFs.
+- DOCX files with automatic Word list numbering: the section numbers are not in the text, so
+  such files fall back to passages. Convert them to PDF first.
 - Switch to Supabase's newer key names (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` /
   `SUPABASE_SECRET_KEY`) if we decide to. The anon/service-role names still work.
 - Branded email templates. Consider the `token_hash` email-link format so confirmation links

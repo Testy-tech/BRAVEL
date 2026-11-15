@@ -72,6 +72,7 @@ docs/
 - **Never fabricate law.** The research chatbot answers only from passages retrieved from our database. Every case or statute cited must exist in the database and link to its source. If nothing relevant is found, say so.
 - **Client mode gives general information, not legal advice.** No "you should…" on an individual's case; always offer the handoff to a lawyer.
 - **AI disclaimer** is visible on every AI answer and draft.
+- Every displayed legal passage shows its source and licence via `SourceCredit` (`src/components/legal/source-credit.tsx`).
 - **Anonymise before sending to the LLM** (names, phone numbers, emails, addresses) once the anonymisation layer exists.
 - **No client data goes to a lawyer without the client's explicit consent.**
 - Personal data stays minimal; EU hosting; nothing is used to train models.
