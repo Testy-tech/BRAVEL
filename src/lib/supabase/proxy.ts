@@ -1,0 +1,84 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+import type { Database } from "@/types/database";
+import { guestOnlyRoutes, protectedRoutes, routes } from "@/config/site";
+import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
+
+function matches(pathname: string, list: readonly string[]): boolean {
+  return list.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+}
+
+/**
+ * Refreshes the Supabase session cookie on every request and applies route protection:
+ * - signed out + protected route  -> /sign-in?next=<path>
+ * - signed in + sign-in/sign-up   -> /dashboard
+ * - signed in + onboarding not completed + protected route (other than /onboarding) -> /onboarding
+ */
+export async function updateSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient<Database>(getSupabaseUrl(), getSupabaseAnonKey(), {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet, headers) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
+        Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+      },
+    },
+  });
+
+  // Do not run code between createServerClient and getUser(): it refreshes the session.
+  // getUser() verifies the token with Supabase Auth (unlike getSession()).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname, search } = request.nextUrl;
+
+  /** Redirect while keeping any refreshed auth cookies and no-cache headers. */
+  const redirectTo = (url: URL) => {
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    for (const key of ["cache-control", "expires", "pragma"]) {
+      const value = response.headers.get(key);
+      if (value) redirect.headers.set(key, value);
+    }
+    return redirect;
+  };
+
+  const isProtected = matches(pathname, protectedRoutes);
+
+  if (!user) {
+    if (isProtected) {
+      const url = new URL(routes.signIn, request.url);
+      url.searchParams.set("next", `${pathname}${search}`);
+      return redirectTo(url);
+    }
+    return response;
+  }
+
+  if (matches(pathname, guestOnlyRoutes)) {
+    return redirectTo(new URL(routes.dashboard, request.url));
+  }
+
+  if (isProtected && !matches(pathname, [routes.onboarding])) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("onboarding_completed")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!profile?.onboarding_completed) {
+      return redirectTo(new URL(routes.onboarding, request.url));
+    }
+  }
+
+  return response;
+}
