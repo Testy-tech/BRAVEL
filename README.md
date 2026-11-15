@@ -33,7 +33,7 @@ Put these in `.env.local` (git-ignored). `.env.example` lists them with placehol
 
 | Variable | Where to find it | Used by |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API → Project URL | browser + server |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API → Project URL (`https://<ref>.supabase.co`, not the `/rest/v1/` endpoint) | browser + server |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → API keys → `anon` / publishable key | browser + server |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → API keys → `service_role` / secret key | **server only** |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` locally; the live URL in production | email links |
@@ -54,10 +54,11 @@ npx supabase login
 npx supabase link --project-ref <your-project-ref>
 ```
 
-Apply migrations to the linked project, then regenerate the TypeScript types:
+Apply migrations to the linked project, then regenerate the TypeScript types. Supabase CLI v3
+targets the local stack by default, so pass `--remote` for the hosted project:
 
 ```bash
-npx supabase db push
+npx supabase db push --remote
 npm run db:types
 ```
 

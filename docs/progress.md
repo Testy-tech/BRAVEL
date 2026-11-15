@@ -24,11 +24,50 @@
     components with React Hook Form's `Controller` (the current shadcn pattern for RHF + Zod).
   - `src/types/database.ts` was written by hand to match the migration. Run `npm run db:types`
     after linking to replace it with the generated version.
-  - Onboarding redirects apply to the logged-in app routes (`/dashboard`, `/settings`). Public
-    pages (`/`, `/terms`, `/privacy`) stay reachable before onboarding is finished.
   - Extra safeguards on top of the step spec: a DB check that `onboarding_completed` needs a
     jurisdiction, server-side checks that a saved jurisdiction is active and selectable, and
     `next` redirect sanitising.
+- Migration `0001_foundation.sql` was applied to the hosted project with
+  `npx supabase db push --remote`, and `src/types/database.ts` is now generated.
+- Database acceptance checks were run against the hosted project with temporary users, which
+  were deleted afterwards. All 18 passed:
+  - jurisdictions are readable when logged out
+  - profiles are not readable when logged out
+  - a user can read and update only their own row
+  - a user cannot change their own role (42501)
+  - a requested `platform_admin` role falls back to `client`
+  - users cannot insert or delete profiles or change jurisdictions
+  - onboarding cannot be completed without a jurisdiction
+  - the service role can change roles
+- Route protection was checked end to end on the dev server with a real session (29 checks
+  passed).
+
+### Rule: route protection is default-deny
+
+- **Every route needs a signed-in user who has finished onboarding, unless it is in
+  `publicRoutes`** (`src/config/site.ts`). Any new page in the `(app)` group, or anywhere
+  else, is protected automatically. You do not need to register it.
+- `publicRoutes` is `/`, `/terms`, `/privacy`, `/sign-in`, `/sign-up`, `/forgot-password`,
+  `/update-password` and `/auth/*`. These pages stay open before onboarding. Add a route
+  there only if it must be public (e.g. future marketing pages or webhooks), and say why in
+  the commit.
+- Signed out on a protected route → `/sign-in?next=<path>`. Signed in but onboarding not
+  finished → `/onboarding` (the only protected route allowed before onboarding). Signed in on
+  `/sign-in` or `/sign-up` → `/dashboard`.
+- This is enforced in `src/proxy.ts` (`src/lib/supabase/proxy.ts`). Server Components still
+  call `requireProfile()` as a second check.
+
+### Other conventions from step 01
+
+- **Supabase CLI v3 targets the local stack by default.** Pass `--remote` for the hosted
+  project: `npx supabase db push --remote`, `npx supabase migration list --remote`.
+  `npm run db:types` already uses `--remote`.
+- **Never edit a migration once it has been applied.** Add a new numbered migration instead.
+- `NEXT_PUBLIC_SUPABASE_URL` must be the bare project URL (`https://<ref>.supabase.co`), not the
+  `/rest/v1/` endpoint. `getSupabaseUrl()` now throws a clear error if it has a path.
+- The server Supabase client calls `await connection()` first. supabase-js reads the clock
+  (token expiry), which Cache Components does not allow while prerendering, so this keeps all
+  Supabase reads at request time.
 
 ## Later
 
@@ -42,5 +81,9 @@
 
 ## Known issues
 
-- None so far. The end-to-end acceptance checks (sign-up emails, RLS behaviour) need the linked
-  Supabase project and have not been run yet.
+- Still to check by hand in the browser: the two real sign-ups (client and lawyer) with
+  confirmation emails, the onboarding UI, and changing the jurisdiction in Settings to Germany
+  to see the header badge update. These need real inboxes. The database and route checks above
+  passed.
+- A 404 on a protected path shows only after sign-in (signed-out users are sent to `/sign-in`
+  first). This is expected with default-deny.
