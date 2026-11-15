@@ -45,7 +45,12 @@ export async function AppHeader() {
       </nav>
       <div className="ml-auto flex min-w-0 items-center gap-2">
         <JurisdictionBadge label={jurisdictionLabel} className="hidden max-w-xs sm:inline-flex" />
-        <UserMenu name={name} email={profile.email} roleLabel={roleLabels[profile.role]} />
+        <UserMenu
+          name={name}
+          email={profile.email}
+          roleLabel={roleLabels[profile.role]}
+          isAdmin={profile.role === "platform_admin"}
+        />
       </div>
     </HeaderFrame>
   );

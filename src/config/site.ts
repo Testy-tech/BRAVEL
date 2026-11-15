@@ -23,6 +23,9 @@ export const publicRoutes = [
 /** Routes only for signed-out users (signed-in users are sent to the dashboard). */
 export const guestOnlyRoutes = ["/sign-in", "/sign-up"] as const;
 
+/** Platform-admin-only routes. Everyone else gets a 404, so the pages are not revealed. */
+export const adminRoutes = ["/admin"] as const;
+
 export const routes = {
   home: "/",
   signIn: "/sign-in",
@@ -35,4 +38,6 @@ export const routes = {
   settings: "/settings",
   terms: "/terms",
   privacy: "/privacy",
+  adminLibrary: "/admin/library",
+  adminSearch: "/admin/search",
 } as const;

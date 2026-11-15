@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { LayoutDashboardIcon, LogOutIcon, SettingsIcon } from "lucide-react";
+import { LayoutDashboardIcon, LibraryIcon, LogOutIcon, SettingsIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,8 @@ type UserMenuProps = {
   name: string;
   email: string;
   roleLabel: string;
+  /** Show the Admin link (platform admins only). */
+  isAdmin?: boolean;
 };
 
 function getInitials(name: string): string {
@@ -31,7 +33,7 @@ function getInitials(name: string): string {
 }
 
 /** User menu. On small screens it doubles as the navigation menu. */
-export function UserMenu({ name, email, roleLabel }: UserMenuProps) {
+export function UserMenu({ name, email, roleLabel, isAdmin = false }: UserMenuProps) {
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -64,6 +66,14 @@ export function UserMenu({ name, email, roleLabel }: UserMenuProps) {
               Settings
             </Link>
           </DropdownMenuItem>
+          {isAdmin ? (
+            <DropdownMenuItem asChild>
+              <Link href={routes.adminLibrary}>
+                <LibraryIcon aria-hidden="true" />
+                Admin
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import type { Database } from "@/types/database";
-import { guestOnlyRoutes, publicRoutes, routes } from "@/config/site";
+import { adminRoutes, guestOnlyRoutes, publicRoutes, routes } from "@/config/site";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 function matches(pathname: string, list: readonly string[]): boolean {
@@ -74,14 +74,28 @@ export async function updateSession(request: NextRequest) {
   if (isProtected && !matches(pathname, [routes.onboarding])) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("onboarding_completed")
+      .select("onboarding_completed, role")
       .eq("id", user.id)
       .maybeSingle();
 
     if (!profile?.onboarding_completed) {
       return redirectTo(new URL(routes.onboarding, request.url));
     }
+
+    // Admin pages: a real 404 for everyone except platform admins (checked before streaming
+    // starts, so the status code is 404, not a streamed "soft 404"). The admin layout checks again.
+    if (matches(pathname, adminRoutes) && profile.role !== "platform_admin") {
+      const notFound = NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
+      response.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
+      return notFound;
+    }
+    if (pathname === "/admin" || pathname === "/admin/") {
+      return redirectTo(new URL(routes.adminLibrary, request.url));
+    }
   }
 
   return response;
 }
+
+/** A path with no route: rewriting to it renders the app's not-found page. */
+const NOT_FOUND_PATH = "/__not-found";

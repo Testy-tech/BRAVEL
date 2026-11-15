@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { routes } from "@/config/site";
 import { createClient } from "@/lib/supabase/server";
@@ -54,5 +54,12 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
 export async function requireProfile(): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
   if (!profile) redirect(routes.signIn);
+  return profile;
+}
+
+/** Platform admins only. Everyone else gets a 404, so admin pages are not revealed. */
+export async function requirePlatformAdmin(): Promise<CurrentProfile> {
+  const profile = await requireProfile();
+  if (profile.role !== "platform_admin") notFound();
   return profile;
 }
