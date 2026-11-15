@@ -2,15 +2,18 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import type { Database } from "@/types/database";
-import { guestOnlyRoutes, protectedRoutes, routes } from "@/config/site";
+import { guestOnlyRoutes, publicRoutes, routes } from "@/config/site";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 function matches(pathname: string, list: readonly string[]): boolean {
-  return list.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  return list.some(
+    (route) => pathname === route || (route !== "/" && pathname.startsWith(`${route}/`)),
+  );
 }
 
 /**
- * Refreshes the Supabase session cookie on every request and applies route protection:
+ * Refreshes the Supabase session cookie on every request and applies route protection.
+ * Every route is protected unless it is listed in `publicRoutes` (default-deny):
  * - signed out + protected route  -> /sign-in?next=<path>
  * - signed in + sign-in/sign-up   -> /dashboard
  * - signed in + onboarding not completed + protected route (other than /onboarding) -> /onboarding
@@ -53,7 +56,7 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   };
 
-  const isProtected = matches(pathname, protectedRoutes);
+  const isProtected = !matches(pathname, publicRoutes);
 
   if (!user) {
     if (isProtected) {

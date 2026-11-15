@@ -3,8 +3,22 @@ export const siteConfig = {
   description: "AI legal research, drafting and lawyer matching.",
 };
 
-/** Routes that require a signed-in user. */
-export const protectedRoutes = ["/dashboard", "/settings", "/onboarding"] as const;
+/**
+ * Public routes: open to everyone, including signed-in users who have not finished onboarding.
+ * EVERY other route is protected by default (signed in + onboarding completed), so new
+ * logged-in pages are covered automatically. Add a route here only if it must be public.
+ * Each entry also matches its sub-paths ("/auth" covers "/auth/callback"); "/" matches only itself.
+ */
+export const publicRoutes = [
+  "/",
+  "/terms",
+  "/privacy",
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/update-password",
+  "/auth",
+] as const;
 
 /** Routes only for signed-out users (signed-in users are sent to the dashboard). */
 export const guestOnlyRoutes = ["/sign-in", "/sign-up"] as const;
