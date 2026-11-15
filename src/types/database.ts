@@ -39,6 +39,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      ingestion_runs: {
+        Row: {
+          chunks_written: number
+          documents_processed: number
+          documents_skipped: number
+          errors: Json
+          finished_at: string | null
+          id: string
+          notes: string | null
+          started_at: string
+          status: string
+          tokens_embedded: number
+        }
+        Insert: {
+          chunks_written?: number
+          documents_processed?: number
+          documents_skipped?: number
+          errors?: Json
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          started_at?: string
+          status?: string
+          tokens_embedded?: number
+        }
+        Update: {
+          chunks_written?: number
+          documents_processed?: number
+          documents_skipped?: number
+          errors?: Json
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          started_at?: string
+          status?: string
+          tokens_embedded?: number
+        }
+        Relationships: []
+      }
       jurisdictions: {
         Row: {
           code: string
@@ -80,6 +119,152 @@ export type Database = {
           {
             foreignKeyName: "jurisdictions_parent_id_fkey"
             columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_chunks: {
+        Row: {
+          chunk_index: number
+          content: string
+          context: string
+          created_at: string
+          doc_type: Database["public"]["Enums"]["legal_doc_type"]
+          document_id: string
+          embedding: string | null
+          embedding_model: string | null
+          fts: unknown
+          id: string
+          jurisdiction_id: string
+          kind: Database["public"]["Enums"]["legal_chunk_kind"]
+          label: string | null
+          token_count: number | null
+        }
+        Insert: {
+          chunk_index: number
+          content: string
+          context: string
+          created_at?: string
+          doc_type: Database["public"]["Enums"]["legal_doc_type"]
+          document_id: string
+          embedding?: string | null
+          embedding_model?: string | null
+          fts?: unknown
+          id?: string
+          jurisdiction_id: string
+          kind: Database["public"]["Enums"]["legal_chunk_kind"]
+          label?: string | null
+          token_count?: number | null
+        }
+        Update: {
+          chunk_index?: number
+          content?: string
+          context?: string
+          created_at?: string
+          doc_type?: Database["public"]["Enums"]["legal_doc_type"]
+          document_id?: string
+          embedding?: string | null
+          embedding_model?: string | null
+          fts?: unknown
+          id?: string
+          jurisdiction_id?: string
+          kind?: Database["public"]["Enums"]["legal_chunk_kind"]
+          label?: string | null
+          token_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "legal_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_chunks_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_documents: {
+        Row: {
+          checksum: string
+          citation: string | null
+          court: string | null
+          created_at: string
+          decision_date: string | null
+          doc_type: Database["public"]["Enums"]["legal_doc_type"]
+          full_text: string
+          id: string
+          judges: string[] | null
+          jurisdiction_id: string
+          licence: string
+          metadata: Json
+          short_title: string | null
+          slug: string
+          source_name: string
+          source_url: string | null
+          status: Database["public"]["Enums"]["legal_doc_status"]
+          suit_number: string | null
+          title: string
+          updated_at: string
+          year: number | null
+        }
+        Insert: {
+          checksum: string
+          citation?: string | null
+          court?: string | null
+          created_at?: string
+          decision_date?: string | null
+          doc_type: Database["public"]["Enums"]["legal_doc_type"]
+          full_text: string
+          id?: string
+          judges?: string[] | null
+          jurisdiction_id: string
+          licence: string
+          metadata?: Json
+          short_title?: string | null
+          slug: string
+          source_name: string
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["legal_doc_status"]
+          suit_number?: string | null
+          title: string
+          updated_at?: string
+          year?: number | null
+        }
+        Update: {
+          checksum?: string
+          citation?: string | null
+          court?: string | null
+          created_at?: string
+          decision_date?: string | null
+          doc_type?: Database["public"]["Enums"]["legal_doc_type"]
+          full_text?: string
+          id?: string
+          judges?: string[] | null
+          jurisdiction_id?: string
+          licence?: string
+          metadata?: Json
+          short_title?: string | null
+          slug?: string
+          source_name?: string
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["legal_doc_status"]
+          suit_number?: string | null
+          title?: string
+          updated_at?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_documents_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
             isOneToOne: false
             referencedRelation: "jurisdictions"
             referencedColumns: ["id"]
@@ -129,10 +314,57 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_platform_admin: { Args: never; Returns: boolean }
+      jurisdiction_scope: { Args: { jid: string }; Returns: string[] }
+      search_legal_chunks: {
+        Args: {
+          doc_types?: Database["public"]["Enums"]["legal_doc_type"][]
+          jurisdiction_id: string
+          match_count?: number
+          query_embedding: string
+          query_text: string
+          rrf_k?: number
+        }
+        Returns: {
+          chunk_id: string
+          chunk_label: string
+          citation: string
+          content: string
+          context: string
+          court: string
+          decision_date: string
+          doc_type: Database["public"]["Enums"]["legal_doc_type"]
+          document_id: string
+          document_slug: string
+          fts_rank: number
+          jurisdiction_label: string
+          licence: string
+          score: number
+          semantic_similarity: number
+          short_title: string
+          source_name: string
+          source_url: string
+          status: Database["public"]["Enums"]["legal_doc_status"]
+          title: string
+          year: number
+        }[]
+      }
     }
     Enums: {
       coverage_level: "full" | "partial" | "coming_soon"
+      legal_chunk_kind:
+        | "header"
+        | "section"
+        | "paragraphs"
+        | "schedule"
+        | "other"
+      legal_doc_status:
+        | "in_force"
+        | "amended"
+        | "repealed"
+        | "overruled"
+        | "unknown"
+      legal_doc_type: "constitution" | "statute" | "regulation" | "case"
       user_role: "client" | "lawyer" | "firm_admin" | "platform_admin"
     }
     CompositeTypes: {
@@ -265,6 +497,21 @@ export const Constants = {
   public: {
     Enums: {
       coverage_level: ["full", "partial", "coming_soon"],
+      legal_chunk_kind: [
+        "header",
+        "section",
+        "paragraphs",
+        "schedule",
+        "other",
+      ],
+      legal_doc_status: [
+        "in_force",
+        "amended",
+        "repealed",
+        "overruled",
+        "unknown",
+      ],
+      legal_doc_type: ["constitution", "statute", "regulation", "case"],
       user_role: ["client", "lawyer", "firm_admin", "platform_admin"],
     },
   },
