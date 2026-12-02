@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "db:types": "supabase gen types typescript --remote > src/types/database.ts"
+    "db:types": "supabase gen types typescript --remote > src/types/database.ts",
+    "check:db": "node scripts/checks/phase-b.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

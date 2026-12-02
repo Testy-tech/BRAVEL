@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import type { Database } from "@/types/database";
-import { adminRoutes, guestOnlyRoutes, publicRoutes, routes } from "@/config/site";
+import { adminRoutes, guestOnlyRoutes, publicRoutes, roleRoutes, routes } from "@/config/site";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 function matches(pathname: string, list: readonly string[]): boolean {
@@ -59,6 +59,10 @@ export async function updateSession(request: NextRequest) {
   const isProtected = !matches(pathname, publicRoutes);
 
   if (!user) {
+    // API routes answer with JSON, not a redirect to the sign-in page.
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+    }
     if (isProtected) {
       const url = new URL(routes.signIn, request.url);
       url.searchParams.set("next", `${pathname}${search}`);
@@ -84,7 +88,11 @@ export async function updateSession(request: NextRequest) {
 
     // Admin pages: a real 404 for everyone except platform admins (checked before streaming
     // starts, so the status code is 404, not a streamed "soft 404"). The admin layout checks again.
-    if (matches(pathname, adminRoutes) && profile.role !== "platform_admin") {
+    const roleRoute = roleRoutes.find((r) => matches(pathname, [r.prefix]));
+    if (
+      (matches(pathname, adminRoutes) && profile.role !== "platform_admin") ||
+      (roleRoute && !roleRoute.roles.includes(profile.role))
+    ) {
       const notFound = NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
       response.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
       return notFound;

@@ -15,10 +15,10 @@ export function FormMessage({ variant, children, className }: FormMessageProps) 
     <div
       role={variant === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2 rounded-lg border p-3 text-sm",
+        "flex items-start gap-2 border p-3 text-sm",
         variant === "error"
           ? "border-destructive/30 bg-destructive/5 text-destructive"
-          : "border-emerald-200 bg-emerald-50 text-emerald-900",
+          : "border-lime bg-lime/30 text-ink",
         className,
       )}
     >

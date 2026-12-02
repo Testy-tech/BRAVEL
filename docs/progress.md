@@ -164,6 +164,43 @@
 - Auth screens redesigned (`src/components/auth/auth-stage.tsx`): framed white card on a ruled
   paper grid with illustrations; form styling is scoped under `.auth-scope` in `globals.css`.
 
+### Phase A: app design system and shell, 2026-12-02
+
+- Plan: `docs/launch-plan.md` (phases A–J). Dashboard feel follows `ui/sample-2.mov`.
+- Motion primitives in `src/components/motion/` (Reveal, LineReveal, CountUp, ClipReveal, RuleDraw,
+  SmoothScroll); GSAP setup and `motionOK` in `src/lib/motion/gsap.ts`. Everything respects
+  reduced motion.
+- shadcn tokens mapped to the brand (square corners, ink buttons, cobalt focus). Shared app
+  pieces in `src/components/app/` (PageHeader, Section, TileGrid, StatTile, EmptyState, DataList,
+  StatusTag, Notice, ChoiceChips, ErrorStage).
+- Shell: collapsible sidebar (icon rail; state in `localStorage` `ofin:sidebar`, restored before
+  paint by an inline script), top bar with breadcrumb, jurisdiction badge and cobalt primary
+  action, full-screen mobile menu. Nav per role in `src/config/nav.ts`; unreleased features show
+  "SOON" through the `features` flags.
+- Dashboard home: prompt hero with cycling icon, chips and "More ways" cards. Onboarding moved to
+  `(setup)`. New 404, error and loading pages. The proxy answers a wrong-role route with a real
+  404 and signed-out `/api/*` calls with 401 JSON.
+- Sample account: `isaac@cwt.build` (lawyer, Lagos, onboarded). Change its password before launch.
+
+### Phase B: lawyer profiles and verification, 2026-12-02
+
+- Migration `0003_lawyer_profiles.sql`: practice areas (10 seeded), `lawyer_profiles`,
+  jurisdiction and practice-area links, `verification_documents`, `admin_actions` audit log,
+  storage buckets `verification-docs` (private) and `lawyer-photos` (public), all with RLS.
+- A trigger guards verification: lawyers can only move draft/rejected → pending (and only with no
+  gaps, see `lawyer_submission_gaps`) or withdraw pending → draft. Admin fields are locked.
+  Changing the enrolment number or name of a verified lawyer sends them back to pending.
+- Admins decide through `admin_set_verification` (reason required to reject or suspend; verified
+  for 12 months; every decision logged). Clients read verified lawyers only through
+  `public_lawyer_profile`, which leaves out private contact details.
+- Uploads go from the browser straight to Storage under the user's own folder; a server action
+  then checks the path and records it (keeps files out of the server action body limit).
+- Pages: `/profile` (lawyer) and `/admin/lawyers` + `/admin/lawyers/[id]` (queue with tabs,
+  documents through 60-second signed links, decision dialogs, audit log).
+- `notifyVerificationResult` in `src/server/notify.ts` is a stub until Phase E.
+- Checks: `npm run check:db` runs `scripts/checks/phase-b.mjs` (27 checks, all passing). It
+  creates temporary users with the service role and deletes them afterwards.
+
 ## Later
 
 - Reranking (out of scope for step 02). Consider `hnsw.iterative_scan` once the library is large

@@ -4,7 +4,7 @@ import type { ShellProps } from "@/components/app/shell/shell-types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getNavGroups, getPrimaryAction } from "@/config/nav";
 import { getInitials } from "@/lib/initials";
-import { roleLabels } from "@/lib/roles";
+import { roleShortLabels } from "@/lib/roles";
 import { getJurisdictionLabel } from "@/server/queries/jurisdictions";
 import { requireProfile } from "@/server/queries/profile";
 import { getShellSummary } from "@/server/queries/shell";
@@ -20,7 +20,7 @@ export async function AppShell() {
 
   const props: ShellProps = {
     groups: getNavGroups(profile.role),
-    user: { name, email: profile.email, roleLabel: roleLabels[profile.role], initials: getInitials(name) },
+    user: { name, email: profile.email, roleLabel: roleShortLabels[profile.role], initials: getInitials(name) },
     summary,
     primaryAction: getPrimaryAction(profile.role),
     jurisdictionLabel,

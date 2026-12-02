@@ -34,7 +34,7 @@ export type NavGroup = { label?: string; items: NavItem[] };
  * nav items for features that are off render as "Soon".
  */
 export const features = {
-  lawyerProfiles: false,
+  lawyerProfiles: true,
   directory: false,
   requests: false,
   messaging: false,

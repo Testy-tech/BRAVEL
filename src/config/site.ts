@@ -43,6 +43,19 @@ export const guestOnlyRoutes = ["/sign-in", "/sign-up"] as const;
 /** Platform-admin-only routes. Everyone else gets a 404, so the pages are not revealed. */
 export const adminRoutes = ["/admin"] as const;
 
+type Role = "client" | "lawyer" | "firm_admin" | "platform_admin";
+
+/** Role-only routes. Other roles get a real 404 from the proxy (same pattern as /admin). */
+export const roleRoutes: { prefix: string; roles: readonly Role[] }[] = [
+  { prefix: "/profile", roles: ["lawyer", "firm_admin"] },
+  { prefix: "/inbox", roles: ["lawyer", "firm_admin"] },
+  { prefix: "/research", roles: ["lawyer", "firm_admin", "platform_admin"] },
+  { prefix: "/templates", roles: ["lawyer", "firm_admin", "platform_admin"] },
+  { prefix: "/tools", roles: ["lawyer", "firm_admin", "platform_admin"] },
+  { prefix: "/requests", roles: ["client"] },
+  { prefix: "/ask", roles: ["client"] },
+];
+
 export const routes = {
   home: "/",
   signIn: "/sign-in",

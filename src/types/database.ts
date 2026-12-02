@@ -39,12 +39,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_actions: {
+        Row: {
+          action: string
+          admin_id: string | null
+          created_at: string
+          id: string
+          reason: string | null
+          target_id: string | null
+          target_table: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          target_id?: string | null
+          target_table: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          target_id?: string | null
+          target_table?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_actions_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ingestion_runs: {
         Row: {
           chunks_written: number
           documents_processed: number
           documents_skipped: number
-          errors: Json
+          errors: NonNullable<Json>
           finished_at: string | null
           id: string
           notes: string | null
@@ -52,11 +91,12 @@ export type Database = {
           status: string
           tokens_embedded: number
         }
+        ComputedFields: never
         Insert: {
           chunks_written?: number
           documents_processed?: number
           documents_skipped?: number
-          errors?: Json
+          errors?: NonNullable<Json>
           finished_at?: string | null
           id?: string
           notes?: string | null
@@ -68,7 +108,7 @@ export type Database = {
           chunks_written?: number
           documents_processed?: number
           documents_skipped?: number
-          errors?: Json
+          errors?: NonNullable<Json>
           finished_at?: string | null
           id?: string
           notes?: string | null
@@ -91,6 +131,7 @@ export type Database = {
           parent_id: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           coverage?: Database["public"]["Enums"]["coverage_level"]
@@ -125,6 +166,159 @@ export type Database = {
           },
         ]
       }
+      lawyer_jurisdictions: {
+        Row: {
+          jurisdiction_id: string
+          lawyer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          jurisdiction_id: string
+          lawyer_id: string
+        }
+        Update: {
+          jurisdiction_id?: string
+          lawyer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_jurisdictions_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_jurisdictions_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_practice_areas: {
+        Row: {
+          lawyer_id: string
+          practice_area_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lawyer_id: string
+          practice_area_id: string
+        }
+        Update: {
+          lawyer_id?: string
+          practice_area_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_practice_areas_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_practice_areas_practice_area_id_fkey"
+            columns: ["practice_area_id"]
+            isOneToOne: false
+            referencedRelation: "practice_areas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_profiles: {
+        Row: {
+          accepting_clients: boolean
+          bio: string | null
+          consultation_note: string | null
+          contact_email: string | null
+          created_at: string
+          enrolment_number: string | null
+          firm_name: string | null
+          headline: string | null
+          id: string
+          languages: string[]
+          nba_branch: string | null
+          office_city: string | null
+          phone: string | null
+          photo_path: string | null
+          rejection_reason: string | null
+          submitted_at: string | null
+          updated_at: string
+          verification_expires_at: string | null
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          verified_at: string | null
+          verified_by: string | null
+          year_of_call: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepting_clients?: boolean
+          bio?: string | null
+          consultation_note?: string | null
+          contact_email?: string | null
+          created_at?: string
+          enrolment_number?: string | null
+          firm_name?: string | null
+          headline?: string | null
+          id: string
+          languages?: string[]
+          nba_branch?: string | null
+          office_city?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          rejection_reason?: string | null
+          submitted_at?: string | null
+          updated_at?: string
+          verification_expires_at?: string | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+          year_of_call?: number | null
+        }
+        Update: {
+          accepting_clients?: boolean
+          bio?: string | null
+          consultation_note?: string | null
+          contact_email?: string | null
+          created_at?: string
+          enrolment_number?: string | null
+          firm_name?: string | null
+          headline?: string | null
+          id?: string
+          languages?: string[]
+          nba_branch?: string | null
+          office_city?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          rejection_reason?: string | null
+          submitted_at?: string | null
+          updated_at?: string
+          verification_expires_at?: string | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+          year_of_call?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_profiles_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legal_chunks: {
         Row: {
           chunk_index: number
@@ -142,6 +336,7 @@ export type Database = {
           label: string | null
           token_count: number | null
         }
+        ComputedFields: never
         Insert: {
           chunk_index: number
           content: string
@@ -151,7 +346,7 @@ export type Database = {
           document_id: string
           embedding?: string | null
           embedding_model?: string | null
-          fts?: unknown
+          fts?: never
           id?: string
           jurisdiction_id: string
           kind: Database["public"]["Enums"]["legal_chunk_kind"]
@@ -167,7 +362,7 @@ export type Database = {
           document_id?: string
           embedding?: string | null
           embedding_model?: string | null
-          fts?: unknown
+          fts?: never
           id?: string
           jurisdiction_id?: string
           kind?: Database["public"]["Enums"]["legal_chunk_kind"]
@@ -204,7 +399,7 @@ export type Database = {
           judges: string[] | null
           jurisdiction_id: string
           licence: string
-          metadata: Json
+          metadata: NonNullable<Json>
           short_title: string | null
           slug: string
           source_name: string
@@ -215,6 +410,7 @@ export type Database = {
           updated_at: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           checksum: string
           citation?: string | null
@@ -227,7 +423,7 @@ export type Database = {
           judges?: string[] | null
           jurisdiction_id: string
           licence: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           short_title?: string | null
           slug: string
           source_name: string
@@ -250,7 +446,7 @@ export type Database = {
           judges?: string[] | null
           jurisdiction_id?: string
           licence?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           short_title?: string | null
           slug?: string
           source_name?: string
@@ -271,6 +467,34 @@ export type Database = {
           },
         ]
       }
+      practice_areas: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          slug: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -281,6 +505,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           default_jurisdiction_id?: string | null
@@ -309,13 +534,85 @@ export type Database = {
           },
         ]
       }
+      verification_documents: {
+        Row: {
+          file_name: string
+          id: string
+          kind: Database["public"]["Enums"]["verification_doc_kind"]
+          lawyer_id: string
+          storage_path: string
+          uploaded_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          file_name: string
+          id?: string
+          kind: Database["public"]["Enums"]["verification_doc_kind"]
+          lawyer_id: string
+          storage_path: string
+          uploaded_at?: string
+        }
+        Update: {
+          file_name?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["verification_doc_kind"]
+          lawyer_id?: string
+          storage_path?: string
+          uploaded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verification_documents_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      is_platform_admin: { Args: never; Returns: boolean }
+      admin_set_verification: {
+        Args: {
+          p_lawyer_id: string
+          p_reason?: string
+          p_status: Database["public"]["Enums"]["verification_status"]
+        }
+        Returns: undefined
+      }
+      is_lawyer_role: { Args: { uid: string }; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_privileged_context: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       jurisdiction_scope: { Args: { jid: string }; Returns: string[] }
+      lawyer_submission_gaps: {
+        Args: { p_lawyer_id: string }
+        Returns: string[]
+      }
+      public_lawyer_profile: {
+        Args: { p_id: string }
+        Returns: {
+          accepting_clients: boolean
+          bio: string
+          consultation_note: string
+          firm_name: string
+          full_name: string
+          headline: string
+          id: string
+          jurisdiction_ids: string[]
+          languages: string[]
+          office_city: string
+          photo_path: string
+          practice_area_ids: string[]
+          verified_at: string
+          year_of_call: number
+        }[]
+      }
       search_legal_chunks: {
         Args: {
           doc_types?: Database["public"]["Enums"]["legal_doc_type"][]
@@ -366,6 +663,16 @@ export type Database = {
         | "unknown"
       legal_doc_type: "constitution" | "statute" | "regulation" | "case"
       user_role: "client" | "lawyer" | "firm_admin" | "platform_admin"
+      verification_doc_kind:
+        | "call_certificate"
+        | "practising_fee_receipt"
+        | "id_document"
+      verification_status:
+        | "draft"
+        | "pending"
+        | "verified"
+        | "rejected"
+        | "suspended"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -513,6 +820,18 @@ export const Constants = {
       ],
       legal_doc_type: ["constitution", "statute", "regulation", "case"],
       user_role: ["client", "lawyer", "firm_admin", "platform_admin"],
+      verification_doc_kind: [
+        "call_certificate",
+        "practising_fee_receipt",
+        "id_document",
+      ],
+      verification_status: [
+        "draft",
+        "pending",
+        "verified",
+        "rejected",
+        "suspended",
+      ],
     },
   },
 } as const
