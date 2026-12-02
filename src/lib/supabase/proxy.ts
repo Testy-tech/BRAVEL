@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
 import type { Database } from "@/types/database";
@@ -89,13 +90,21 @@ export async function updateSession(request: NextRequest) {
     // Admin pages: a real 404 for everyone except platform admins (checked before streaming
     // starts, so the status code is 404, not a streamed "soft 404"). The admin layout checks again.
     const roleRoute = roleRoutes.find((r) => matches(pathname, [r.prefix]));
+    const notFound = () => {
+      const rewrite = NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
+      response.cookies.getAll().forEach((cookie) => rewrite.cookies.set(cookie));
+      return rewrite;
+    };
     if (
       (matches(pathname, adminRoutes) && profile.role !== "platform_admin") ||
       (roleRoute && !roleRoute.roles.includes(profile.role))
     ) {
-      const notFound = NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
-      response.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
-      return notFound;
+      return notFound();
+    }
+    // Public lawyer profiles: unknown or unverified ids get a real 404 (the page checks again).
+    const lawyerId = pathname.match(/^\/lawyers\/([^/]+)\/?$/)?.[1];
+    if (lawyerId && !(await isPublicLawyer(supabase, lawyerId))) {
+      return notFound();
     }
     if (pathname === "/admin" || pathname === "/admin/") {
       return redirectTo(new URL(routes.adminLibrary, request.url));
@@ -103,6 +112,14 @@ export async function updateSession(request: NextRequest) {
   }
 
   return response;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function isPublicLawyer(supabase: SupabaseClient<Database>, id: string): Promise<boolean> {
+  if (!UUID.test(id)) return false;
+  const { data } = await supabase.rpc("public_lawyer_profile", { p_id: id });
+  return Boolean(data?.length);
 }
 
 /** A path with no route: rewriting to it renders the app's not-found page. */

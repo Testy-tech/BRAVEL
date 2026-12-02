@@ -80,3 +80,50 @@ export const expectOk = (res) => {
   if (res.error) throw new Error(`${res.error.code}: ${res.error.message}`);
   return true;
 };
+
+const ids = new Map();
+async function idFor(table, column, value) {
+  const key = `${table}:${value}`;
+  if (!ids.has(key)) {
+    const { data, error } = await admin.from(table).select("id").eq(column, value).single();
+    if (error) throw new Error(`${table} ${value}: ${error.message}`);
+    ids.set(key, data.id);
+  }
+  return ids.get(key);
+}
+export const jurisdictionId = (code) => idFor("jurisdictions", "code", code);
+export const practiceAreaId = (slug) => idFor("practice_areas", "slug", slug);
+
+/**
+ * Creates a lawyer with a complete profile, written with the service role (a privileged
+ * context, so the verification guard lets the status be set directly).
+ */
+export async function seedLawyer({ name, jurisdictions = ["NG-LA"], areas = ["tenancy"], languages = ["English"], accepting = true, status = "verified", extra = {} }) {
+  const user = await makeUser("lawyer", name);
+  const { error } = await admin.from("lawyer_profiles").insert({
+    id: user.id,
+    headline: `${name}, test lawyer`,
+    enrolment_number: `SCN-T-${user.id.slice(0, 8)}`,
+    year_of_call: 2012,
+    phone: "+234 800 000 0000",
+    contact_email: `private-${user.id.slice(0, 8)}@example.com`,
+    languages,
+    accepting_clients: accepting,
+    ...extra,
+  });
+  if (error) throw error;
+  for (const code of jurisdictions) await admin.from("lawyer_jurisdictions").insert({ lawyer_id: user.id, jurisdiction_id: await jurisdictionId(code) });
+  for (const slug of areas) await admin.from("lawyer_practice_areas").insert({ lawyer_id: user.id, practice_area_id: await practiceAreaId(slug) });
+  if (status !== "draft") {
+    const verified = status === "verified";
+    const { error: e2 } = await admin.from("lawyer_profiles").update({
+      verification_status: status,
+      verified_at: verified ? new Date().toISOString() : null,
+      verification_expires_at: verified ? new Date(Date.now() + 365 * 864e5).toISOString() : null,
+    }).eq("id", user.id);
+    if (e2) throw e2;
+  }
+  const { data } = await admin.from("lawyer_profiles").select("verification_status").eq("id", user.id).single();
+  if (data.verification_status !== status) throw new Error(`seedLawyer: wanted ${status}, got ${data.verification_status}`);
+  return user;
+}

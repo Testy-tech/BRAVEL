@@ -594,6 +594,30 @@ export type Database = {
         Args: { p_lawyer_id: string }
         Returns: string[]
       }
+      match_lawyers: {
+        Args: {
+          p_jurisdiction_id: string
+          p_language?: string
+          p_limit?: number
+          p_practice_area_id?: string
+        }
+        Returns: {
+          firm_name: string
+          full_name: string
+          headline: string
+          id: string
+          languages: string[]
+          match_jurisdiction_id: string
+          office_city: string
+          photo_path: string
+          practice_areas: string[]
+          response_rate: number
+          scope_rank: number
+          speaks_language: boolean
+          verified_at: string
+          year_of_call: number
+        }[]
+      }
       public_lawyer_profile: {
         Args: { p_id: string }
         Returns: {

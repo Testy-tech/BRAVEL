@@ -198,8 +198,30 @@
 - Pages: `/profile` (lawyer) and `/admin/lawyers` + `/admin/lawyers/[id]` (queue with tabs,
   documents through 60-second signed links, decision dialogs, audit log).
 - `notifyVerificationResult` in `src/server/notify.ts` is a stub until Phase E.
-- Checks: `npm run check:db` runs `scripts/checks/phase-b.mjs` (27 checks, all passing). It
-  creates temporary users with the service role and deletes them afterwards.
+- Checks: `scripts/checks/phase-b.mjs` (27 checks, all passing). It creates temporary users with
+  the service role and deletes them afterwards.
+
+### Phase C: lawyer directory and matching, 2026-12-02
+
+- Migration `0004_matching.sql`: `match_lawyers(jurisdiction, practice_area?, language?, limit)`,
+  security definer, signed-in callers only, public columns only. Filters: verified, not expired,
+  accepting clients, practice area (optional). Scope: the jurisdiction and its country; a country
+  query also includes every region in it (so "widen to the whole country" finds everyone).
+  Ranking: exact place, then country-wide, then other regions; language; response rate (null
+  until Phase D); then `md5(id || current_date)` as a daily tie-break. No paid ranking.
+- `/lawyers`: filters (where, practice area, language) kept in the URL, keyboard-operable
+  selects, tile grid of verified lawyers with a "Nationwide"/region tag when the match isn't the
+  exact place, and an empty state that offers to widen to the whole country or clear filters.
+  In the directory a language is a filter; for the request shortlist it only ranks.
+- `/lawyers/[id]`: public profile (no contact details). The proxy returns a real 404 for unknown
+  or unverified ids before streaming; the page checks again. "Request this lawyer" shows for
+  clients and stays disabled until Phase D ships.
+- Checks: `scripts/checks/phase-c.mjs` (14 checks). Browser checks done by hand: 404 statuses,
+  no contact data in the HTML of either page, keyboard filter changes the URL, reload keeps
+  filters, empty state widens correctly.
+- `npm run check:db` now runs every `scripts/checks/phase-*.mjs`.
+- `EmptyState` only uses the two-column layout when it has an illustration. `TileFiller` fills
+  the empty end of a 3-column tile grid.
 
 ## Later
 
