@@ -186,7 +186,8 @@ export function VerifiedPortrait({ className }: ArtProps) {
   const points = Array.from({ length: 24 }, (_, i) => {
     const a = (i / 24) * Math.PI * 2;
     const r = i % 2 === 0 ? 130 : 112;
-    return `${200 + Math.cos(a) * r},${230 + Math.sin(a) * r}`;
+    // Rounded: server (Node) and browser trig can differ in the last digit and break hydration.
+    return `${(200 + Math.cos(a) * r).toFixed(2)},${(230 + Math.sin(a) * r).toFixed(2)}`;
   }).join(" ");
   return (
     <Portrait bg={COURT} className={className}>

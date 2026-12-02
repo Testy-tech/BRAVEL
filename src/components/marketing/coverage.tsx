@@ -27,9 +27,13 @@ export function Coverage() {
             Everything runs on the jurisdiction you choose. We are starting with Lagos State and federal Nigerian law, and
             adding regions as the library grows.
           </p>
-          <Suspense fallback={<CoverageSkeleton />}>
-            <CoverageList />
-          </Suspense>
+          {/* The wrapper hydrates with Reveal, so the animation never touches streamed HTML that
+              React has not hydrated yet (that caused a style mismatch). */}
+          <div>
+            <Suspense fallback={<CoverageSkeleton />}>
+              <CoverageList />
+            </Suspense>
+          </div>
           <Link
             href={routes.signUp}
             className="mt-8 inline-flex h-11 w-fit items-center bg-ink px-6 text-sm text-paper outline-none transition-colors hover:bg-cobalt focus-visible:bg-cobalt"
