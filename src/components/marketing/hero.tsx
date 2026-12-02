@@ -13,7 +13,7 @@ import {
   VerifiedLawyerIcon,
 } from "@/components/marketing/icons";
 import { routes, siteConfig } from "@/config/site";
-import { gsap, motionOK, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, motionOK, useGSAP } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 
 type Token = { word: string } | { tile: true };

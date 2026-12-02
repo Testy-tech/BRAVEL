@@ -1,0 +1,247 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { isActivePath } from "@/components/app/shell/app-sidebar";
+import { NavIcon } from "@/components/app/shell/nav-icon";
+import { NotificationBell } from "@/components/app/shell/notification-bell";
+import type { ShellProps } from "@/components/app/shell/shell-types";
+import { SignOutIcon } from "@/components/app/app-icons";
+import { OfinMark } from "@/components/brand/ofin-mark";
+import { JurisdictionBadge } from "@/components/jurisdiction/jurisdiction-badge";
+import { ArrowUpRightIcon, CloseIcon, MenuIcon, PlusIcon } from "@/components/marketing/icons";
+import { useLenis } from "@/components/motion/smooth-scroll";
+import { routes, siteConfig } from "@/config/site";
+import type { NavGroup } from "@/config/nav";
+import { gsap, motionOK, useGSAP } from "@/lib/motion/gsap";
+import { cn } from "@/lib/utils";
+import { signOut } from "@/server/actions/auth";
+
+function currentLabel(groups: NavGroup[], pathname: string): string {
+  for (const group of groups) {
+    for (const item of group.items) if (isActivePath(pathname, item.href)) return item.label;
+  }
+  const seg = pathname.split("/").filter(Boolean).at(-1) ?? "home";
+  return seg.replace(/[-_]/g, " ");
+}
+
+/** Fixed bar above the content: breadcrumb, jurisdiction, cobalt primary action. */
+export function AppTopBar(props: ShellProps) {
+  const { groups, primaryAction, jurisdictionLabel } = props;
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const label = currentLabel(groups, pathname);
+
+  return (
+    <>
+      <header className="fixed top-0 right-0 left-0 z-30 flex h-nav items-stretch border-b border-ink/10 bg-paper/92 backdrop-blur-md transition-[left] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] lg:left-(--sidebar-w)">
+        {/* Mobile brand */}
+        <Link
+          href={routes.dashboard}
+          className="ml-4 inline-flex items-center gap-2 self-center text-lg font-medium tracking-[-0.04em] text-ink outline-none focus-visible:outline-2 focus-visible:outline-cobalt lg:hidden"
+        >
+          <OfinMark className="size-5" />
+          {siteConfig.name}
+        </Link>
+
+        {/* Desktop breadcrumb */}
+        <nav aria-label="Breadcrumb" className="hidden items-center gap-2 px-6 font-mono text-[0.6875rem] tracking-[0.1em] text-ink/50 uppercase lg:flex">
+          <span>{siteConfig.name}</span>
+          <span aria-hidden="true">/</span>
+          <span className="text-ink" aria-current="page">
+            {label}
+          </span>
+        </nav>
+
+        <div className="ml-auto flex items-center gap-3 pr-3 lg:pr-4">
+          <JurisdictionBadge label={jurisdictionLabel} className="hidden sm:inline-flex" />
+        </div>
+
+        <PrimaryAction action={primaryAction} className="hidden sm:flex" />
+
+        <button
+          type="button"
+          className="flex w-nav items-center justify-center border-l border-ink/10 text-ink outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt lg:hidden"
+          aria-expanded={menuOpen}
+          aria-controls="app-mobile-menu"
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          {menuOpen ? <CloseIcon className="size-5" /> : <MenuIcon className="size-5" />}
+          <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
+        </button>
+      </header>
+      {menuOpen ? <MobileMenu {...props} onClose={() => setMenuOpen(false)} /> : null}
+    </>
+  );
+}
+
+function PrimaryAction({ action, className }: { action: ShellProps["primaryAction"]; className?: string }) {
+  const cls = cn(
+    "items-center gap-2 bg-cobalt px-5 text-[0.9375rem] text-paper outline-none transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime",
+    !action.soon && "hover:bg-cobalt-deep",
+    className,
+  );
+  if (action.soon) {
+    return (
+      <span aria-disabled="true" title={`${action.label} (coming soon)`} className={cn(cls, "cursor-not-allowed opacity-80")}>
+        <PlusIcon className="size-4" />
+        {action.label}
+      </span>
+    );
+  }
+  return (
+    <Link href={action.href} className={cls}>
+      <PlusIcon className="size-4" />
+      {action.label}
+    </Link>
+  );
+}
+
+/** Full-screen menu for small screens. Traps focus, closes on Escape and on navigation. */
+function MobileMenu({ groups, user, summary, primaryAction, jurisdictionLabel, unreadCount, onClose }: ShellProps & { onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const lenis = useLenis();
+  const [openedAt] = useState(pathname);
+
+  // Close when the route changes.
+  useEffect(() => {
+    if (pathname !== openedAt) onClose();
+  }, [pathname, openedAt, onClose]);
+
+  useEffect(() => {
+    lenis?.stop();
+    const previous = document.activeElement as HTMLElement | null;
+    const root = ref.current;
+    root?.querySelector<HTMLElement>("a,button")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !root) return;
+      const focusables = Array.from(root.querySelectorAll<HTMLElement>("a[href],button:not([disabled])"));
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      lenis?.start();
+      previous?.focus();
+    };
+  }, [lenis, onClose]);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(motionOK, () => {
+        gsap.from("[data-menu-item]", { y: 28, opacity: 0, duration: 0.8, stagger: 0.04, ease: "expo.out" });
+      });
+    },
+    { scope: ref },
+  );
+
+  return (
+    <div
+      ref={ref}
+      id="app-mobile-menu"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      className="fixed inset-x-0 top-nav bottom-0 z-30 flex flex-col overflow-y-auto bg-paper lg:hidden"
+      data-lenis-prevent
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-4 py-3" data-menu-item>
+        <JurisdictionBadge label={jurisdictionLabel} />
+        <NotificationBell unreadCount={unreadCount} className="size-10 border border-ink/10" />
+      </div>
+      <nav aria-label="Main" className="flex-1 px-4 pb-6">
+        {groups.map((group, gi) => (
+          <div key={group.label ?? gi} className="mt-5">
+            {group.label ? (
+              <p data-menu-item className="eyebrow mb-2">
+                {group.label}
+              </p>
+            ) : null}
+            <ul className="border-t border-ink/10">
+              {group.items.map((item) => {
+                const active = isActivePath(pathname, item.href);
+                return (
+                  <li key={item.href} data-menu-item className="border-b border-ink/10">
+                    {item.soon ? (
+                      <span aria-disabled="true" className="flex items-center gap-3 py-3.5 text-2xl tracking-[-0.03em] text-ink/35">
+                        <span className="flex size-8 items-center justify-center">
+                          <NavIcon name={item.icon} className="size-5" />
+                        </span>
+                        {item.label}
+                        <span className="ml-auto font-mono text-[0.5625rem] tracking-[0.1em]">SOON</span>
+                      </span>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center gap-3 py-3.5 text-2xl tracking-[-0.03em] outline-none focus-visible:bg-white",
+                          active ? "text-ink" : "text-ink/75",
+                        )}
+                      >
+                        <span className={cn("flex size-8 items-center justify-center", active && "bg-lime")}>
+                          <NavIcon name={item.icon} className="size-5" />
+                        </span>
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      <div className="mt-auto border-t border-ink/10" data-menu-item>
+        <div className="flex flex-col gap-1 px-4 py-3">
+          <p className="text-sm text-ink">{summary.title}</p>
+          <p className="text-xs text-ink/60">{summary.text}</p>
+        </div>
+        <div className="grid grid-cols-2">
+          <PrimaryAction action={primaryAction} className="flex h-12 justify-center" />
+          {summary.cta.soon ? (
+            <span aria-disabled="true" className="flex h-12 items-center justify-center gap-2 bg-lime text-ink opacity-70">
+              {summary.cta.label}
+            </span>
+          ) : (
+            <Link href={summary.cta.href} className="flex h-12 items-center justify-center gap-2 bg-lime text-ink">
+              <ArrowUpRightIcon className="size-4" />
+              {summary.cta.label}
+            </Link>
+          )}
+        </div>
+        <div className="flex items-center gap-3 border-t border-ink/10 pr-4">
+          <span className="flex size-nav items-center justify-center bg-ink font-mono text-[0.6875rem] text-paper">{user.initials}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-sm">{user.name}</span>
+            <span className="truncate text-xs text-ink/55">{user.email}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="flex items-center gap-2 text-sm text-ink/70 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt"
+          >
+            <SignOutIcon className="size-4" />
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

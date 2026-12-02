@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { CoverageBadge } from "@/components/jurisdiction/coverage-badge";
 import { sectionIds } from "@/components/marketing/content";
 import { JurisdictionScene } from "@/components/marketing/illustrations/feature-scenes";
-import { Reveal } from "@/components/marketing/reveal";
+import { Reveal } from "@/components/motion/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/config/site";
 import { getCountries, getRegions } from "@/lib/jurisdictions";

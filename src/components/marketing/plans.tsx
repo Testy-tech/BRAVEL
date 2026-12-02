@@ -5,7 +5,7 @@ import { useRef } from "react";
 
 import { sectionIds } from "@/components/marketing/content";
 import { routes } from "@/config/site";
-import { gsap, motionOK, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, motionOK, useGSAP } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 
 /**

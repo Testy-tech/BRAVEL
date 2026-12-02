@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 
 const PALETTE = {
   pillar: "#2a35ff",

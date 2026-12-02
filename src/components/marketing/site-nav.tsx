@@ -7,9 +7,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { OfinMark } from "@/components/brand/ofin-mark";
 import { navItems, type NavItem } from "@/components/marketing/content";
 import { ArrowRightIcon, CloseIcon, MenuIcon } from "@/components/marketing/icons";
-import { scrollToId, useLenis } from "@/components/marketing/smooth-scroll";
+import { scrollToId, useLenis } from "@/components/motion/smooth-scroll";
 import { routes, siteConfig } from "@/config/site";
-import { gsap, motionOK, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, motionOK, useGSAP } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 
 /** Anchor links work from any marketing page; on the landing page they scroll smoothly. */

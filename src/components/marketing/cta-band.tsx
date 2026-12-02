@@ -5,7 +5,7 @@ import { useId, useRef } from "react";
 
 import { ArrowRightIcon } from "@/components/marketing/icons";
 import { routes } from "@/config/site";
-import { gsap, motionOK, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, motionOK, useGSAP } from "@/lib/motion/gsap";
 
 /**
  * Big artwork band: adire-style motifs pushed through an animated displacement filter,

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/app/page-header";
+
 import { LibraryFilters } from "@/components/admin/library-filters";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,13 +25,16 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default function AdminLibraryPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Legal library</h1>
-        <p className="text-muted-foreground">
-          Documents ingested by the Python pipeline (<code>scripts/ingest/ingest.py</code>).
-        </p>
-      </div>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        eyebrow="[Admin] Library"
+        title="Legal library"
+        description={
+          <>
+            Documents ingested by the Python pipeline (<code className="font-mono text-[0.8125rem]">scripts/ingest/ingest.py</code>).
+          </>
+        }
+      />
       <Suspense fallback={<LibrarySkeleton />}>
         <LibraryContent searchParams={searchParams} />
       </Suspense>

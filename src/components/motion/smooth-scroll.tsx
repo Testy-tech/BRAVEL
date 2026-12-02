@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import Lenis from "lenis";
 
-import { gsap, ScrollTrigger } from "@/lib/marketing/gsap";
+import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 
 const LenisContext = createContext<Lenis | null>(null);
 

@@ -12,7 +12,7 @@ import {
 } from "@/components/marketing/illustrations/feature-scenes";
 import { SourcesPortrait, VerifiedPortrait } from "@/components/marketing/illustrations/rail-art";
 import { routes } from "@/config/site";
-import { gsap, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, useGSAP } from "@/lib/motion/gsap";
 
 type Tool = { title: string; Scene: Scene; exchange: { from: "you" | "ofin"; text: string }[] };
 

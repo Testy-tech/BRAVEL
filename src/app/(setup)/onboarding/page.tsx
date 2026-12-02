@@ -16,11 +16,9 @@ const DEFAULT_COUNTRY_CODE = "NG";
 
 export default function OnboardingPage() {
   return (
-    <div className="mx-auto w-full max-w-lg">
-      <Suspense fallback={<AuthCardSkeleton />}>
-        <OnboardingContent />
-      </Suspense>
-    </div>
+    <Suspense fallback={<AuthCardSkeleton />}>
+      <OnboardingContent />
+    </Suspense>
   );
 }
 
@@ -35,7 +33,8 @@ async function OnboardingContent() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">
+        <p className="font-mono text-[0.6875rem] tracking-[0.1em] text-ink/55">LAST STEP</p>
+        <CardTitle>
           <h1>Which law should we apply?</h1>
         </CardTitle>
         <CardDescription>

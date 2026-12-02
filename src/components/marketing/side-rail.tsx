@@ -15,9 +15,9 @@ import {
   SwirlTile,
   railTiles,
 } from "@/components/marketing/illustrations/rail-art";
-import { scrollToId, useLenis } from "@/components/marketing/smooth-scroll";
+import { scrollToId, useLenis } from "@/components/motion/smooth-scroll";
 import { routes } from "@/config/site";
-import { gsap, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, useGSAP } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 
 const exploreLinks = [

@@ -7,7 +7,7 @@ import {
   SourcesPortrait,
   VerifiedPortrait,
 } from "@/components/marketing/illustrations/rail-art";
-import { gsap, motionOK, SplitText, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, motionOK, SplitText, useGSAP } from "@/lib/motion/gsap";
 
 const items = [
   {

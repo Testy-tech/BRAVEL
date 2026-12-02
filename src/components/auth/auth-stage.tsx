@@ -7,7 +7,7 @@ import { OfinMark } from "@/components/brand/ofin-mark";
 import { CloseIcon } from "@/components/marketing/icons";
 import { FindLawyerScene, ResearchScene } from "@/components/marketing/illustrations/feature-scenes";
 import { routes, siteConfig } from "@/config/site";
-import { gsap, motionOK, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, motionOK, useGSAP } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 
 /** Big cropped wordmark on coral, like a poster corner. */

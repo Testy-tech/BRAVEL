@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/app/page-header";
+
 import { FormMessage } from "@/components/auth/form-message";
 import { AdminSearchForm } from "@/components/admin/admin-search-form";
 import { SourceCredit } from "@/components/legal/source-credit";
@@ -26,14 +28,12 @@ function first(value: string | string[] | undefined): string | undefined {
 
 export default function AdminSearchPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Search test</h1>
-        <p className="text-muted-foreground">
-          Hybrid search (full-text + semantic) over the jurisdiction and its parent jurisdictions.
-          No AI generation.
-        </p>
-      </div>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        eyebrow="[Admin] Search test"
+        title="Search the library"
+        description="Hybrid search (full-text + semantic) over the jurisdiction and its parent jurisdictions. No AI generation."
+      />
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <SearchContent searchParams={searchParams} />
       </Suspense>

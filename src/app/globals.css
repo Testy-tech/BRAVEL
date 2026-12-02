@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -66,72 +64,39 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* shadcn/ui tokens mapped onto the Ofin palette. Light only. */
+  --background: #f6f5f1;
+  --foreground: #151515;
+  --card: #ffffff;
+  --card-foreground: #151515;
+  --popover: #ffffff;
+  --popover-foreground: #151515;
+  --primary: #151515;
+  --primary-foreground: #f6f5f1;
+  --secondary: #ecebe5;
+  --secondary-foreground: #151515;
+  --muted: #ecebe5;
+  --muted-foreground: #5c5c58;
+  --accent: #d4f25a;
+  --accent-foreground: #151515;
+  --destructive: #b42318;
+  --border: rgb(21 21 21 / 0.15);
+  --input: rgb(21 21 21 / 0.18);
+  --ring: #2a35ff;
+  --chart-1: #2a35ff;
+  --chart-2: #d4f25a;
+  --chart-3: #ff5b3a;
+  --chart-4: #b9a8f4;
+  --chart-5: #0f5a3d;
+  --radius: 0rem;
+  --sidebar: #f6f5f1;
+  --sidebar-foreground: #151515;
+  --sidebar-primary: #151515;
+  --sidebar-primary-foreground: #f6f5f1;
+  --sidebar-accent: #d4f25a;
+  --sidebar-accent-foreground: #151515;
+  --sidebar-border: rgb(21 21 21 / 0.1);
+  --sidebar-ring: #2a35ff;
 }
 
 @layer base {
@@ -147,6 +112,14 @@
   html {
     @apply font-sans;
   }
+}
+
+/* App shell: sidebar width, restored before paint (see sidebar-boot.ts). */
+:root {
+  --sidebar-w: 15rem;
+}
+:root[data-sidebar="collapsed"] {
+  --sidebar-w: 3.25rem;
 }
 
 /* ---------------------------------------------------------------------------
@@ -226,6 +199,7 @@ html.lenis body {
 
 .auth-scope [data-slot="card"] {
   --card-spacing: 0px;
+  border: 0;
   gap: 1.75rem;
   border-radius: 0;
   background: transparent;
@@ -293,17 +267,20 @@ html.lenis body {
 .auth-scope [data-slot="button"][data-variant="link"] {
   height: auto;
 }
-/* Simple field labels in Proto Mono (role cards and the terms sentence keep the sans). */
-.auth-scope [data-slot="field"] > [data-slot="field-label"]:not(.font-normal),
-.auth-scope [data-slot="field"] > div:not([data-slot="field-content"]) > [data-slot="field-label"] {
+/* Simple field labels in Proto Mono, app-wide (role cards and checkbox sentences keep the sans). */
+[data-slot="field"] > [data-slot="field-label"]:not(.font-normal),
+[data-slot="field"] > div:not([data-slot="field-content"]) > [data-slot="field-label"] {
   font-family: var(--font-proto-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   font-weight: 500;
   color: color-mix(in srgb, var(--color-ink) 75%, transparent);
 }
-.auth-scope [data-slot="field-description"] {
+[data-slot="field-description"] {
   font-size: 0.8125rem;
+}
+[data-slot="checkbox"] {
+  border-radius: 0;
 }
 /* Role choice cards on sign-up */
 .auth-scope [data-slot="field-label"]:has(> [data-slot="field"]) {

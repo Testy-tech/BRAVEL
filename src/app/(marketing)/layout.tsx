@@ -1,7 +1,7 @@
 import { SideRail } from "@/components/marketing/side-rail";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteNav } from "@/components/marketing/site-nav";
-import { SmoothScroll } from "@/components/marketing/smooth-scroll";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (

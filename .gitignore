@@ -50,4 +50,4 @@ __pycache__/
 *.pyc
 
 # Design reference videos (large, not for the repo)
-ui/
+/ui/

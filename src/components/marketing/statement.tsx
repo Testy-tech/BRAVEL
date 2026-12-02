@@ -3,7 +3,7 @@
 import { useRef } from "react";
 
 import { siteConfig } from "@/config/site";
-import { gsap, motionOK, SplitText, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, motionOK, SplitText, useGSAP } from "@/lib/motion/gsap";
 
 /** Big statement whose words fill in as you scroll past. */
 export function Statement() {

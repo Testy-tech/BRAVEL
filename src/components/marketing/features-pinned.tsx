@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { features, sectionIds } from "@/components/marketing/content";
 import { ArrowRightIcon } from "@/components/marketing/icons";
 import { routes } from "@/config/site";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/marketing/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 
 /**

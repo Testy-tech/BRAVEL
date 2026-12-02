@@ -61,7 +61,7 @@ async function DocumentContent({ params }: { params: Params }) {
           <Badge variant="outline">{doc.jurisdictionLabel}</Badge>
           <Badge variant="secondary">{docTypeLabels[doc.docType]}</Badge>
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{doc.title}</h1>
+        <h1 className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.02] tracking-[-0.045em] text-ink">{doc.title}</h1>
         <SourceCredit sourceName={doc.sourceName} licence={doc.licence} sourceUrl={doc.sourceUrl} className="text-sm" />
       </div>
 

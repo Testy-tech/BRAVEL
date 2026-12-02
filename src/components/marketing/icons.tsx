@@ -4,9 +4,9 @@ import type { SVGProps } from "react";
  * Custom Ofin icon set. 24px grid, 1.75 stroke, square-ish terminals so they sit well
  * next to HAL Matex. Decorative by default (aria-hidden); give a label next to them.
  */
-type IconProps = SVGProps<SVGSVGElement>;
+export type IconProps = SVGProps<SVGSVGElement>;
 
-function Icon({ children, ...props }: IconProps) {
+export function Icon({ children, ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
