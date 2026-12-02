@@ -48,3 +48,6 @@ next-env.d.ts
 /scripts/.venv/
 __pycache__/
 *.pyc
+
+# Design reference videos (large, not for the repo)
+ui/

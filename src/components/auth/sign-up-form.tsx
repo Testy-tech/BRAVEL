@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { routes } from "@/config/site";
+import { routes, siteConfig } from "@/config/site";
 import { signupRoles, signUpSchema, type SignUpInput, type SignupRole } from "@/lib/validation/auth";
 import { signUp } from "@/server/actions/auth";
 
@@ -97,8 +97,10 @@ export function SignUpForm() {
     return (
       <Card>
         <CardHeader className="items-center text-center">
-          <MailCheckIcon className="mx-auto mb-2 size-10 text-primary" aria-hidden="true" />
-          <CardTitle className="text-xl">Check your email to confirm your account</CardTitle>
+          <span className="mx-auto mb-3 flex size-14 items-center justify-center bg-lime">
+            <MailCheckIcon className="size-7 text-ink" aria-hidden="true" />
+          </span>
+          <CardTitle>Check your email</CardTitle>
           <CardDescription>
             We have sent a confirmation link to <strong>{form.getValues("email")}</strong>. Follow
             the link to finish setting up your account.
@@ -116,10 +118,19 @@ export function SignUpForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Create your account</CardTitle>
+        <p className="font-mono text-[0.6875rem] tracking-[0.1em] text-ink/55">
+          {step === "role" ? "Step 1 of 2" : "Step 2 of 2"}
+        </p>
+        <CardTitle>{step === "role" ? `Welcome to ${siteConfig.name}` : "Your details"}</CardTitle>
         <CardDescription>
-          {step === "role" ? "Step 1 of 2: How will you use the platform?" : "Step 2 of 2: Your details"}
+          {step === "role" ? "How will you use the platform?" : "A few details to set up your account."}
         </CardDescription>
+        <p className="mt-3 text-sm text-ink/80">
+          Already have an account?{" "}
+          <Link href={routes.signIn} className="font-medium text-ink underline underline-offset-4 hover:text-cobalt">
+            Sign in
+          </Link>
+        </p>
       </CardHeader>
       <CardContent>
         <form
@@ -151,7 +162,7 @@ export function SignUpForm() {
                       {roleOptions.map(({ value, title, description, Icon }) => (
                         <FieldLabel key={value} htmlFor={`role-${value}`}>
                           <Field orientation="horizontal" className="p-4!">
-                            <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            <Icon className="mt-0.5 size-5 shrink-0 text-ink" aria-hidden="true" />
                             <FieldContent>
                               <FieldTitle className="text-base">{title}</FieldTitle>
                               <FieldDescription>{description}</FieldDescription>
@@ -296,14 +307,6 @@ export function SignUpForm() {
           )}
         </form>
       </CardContent>
-      <CardFooter className="justify-center text-sm text-muted-foreground">
-        <p>
-          Already have an account?{" "}
-          <Link href={routes.signIn} className="font-medium text-foreground underline underline-offset-4">
-            Sign in
-          </Link>
-        </p>
-      </CardFooter>
     </Card>
   );
 }

@@ -131,6 +131,39 @@
 - Downloads are manual; no scraping. Respect each source's licence (NigeriaLII is
   CC BY-NC 4.0).
 
+### Landing page redesign, 2026-12-02
+
+- Brand name set to **Ofin** (Yoruba for "law") in `siteConfig.name`; new mark in
+  `src/components/brand/ofin-mark.tsx`, used by `SiteLogo` across the app.
+- Brand typeface HAL Matex from `public/fonts` (Book = 400, Regular = 500), loaded with
+  `next/font/local` app-wide. Geist Mono stays for small labels. Font extensions added to the
+  proxy's static-file exclusions.
+- New marketing shell (`src/app/(marketing)/layout.tsx`): fixed navbar with mega menus and a mobile
+  menu, a right-hand rail (CTA, explore panel, art marquee that turns into a vertical CTA at the
+  footer), and a striped animated wordmark footer.
+- Landing sections in `src/components/marketing/`: contour-letter hero with prompt box, interactive
+  halftone scales, scroll-filled statement, pinned features, how it works with a product mock,
+  horizontal lawyer tools, pricing (no price claims yet), distorted CTA band, toolkit, and live
+  coverage from the `jurisdictions` table.
+- Lenis smooth scrolling synced to GSAP ScrollTrigger; all motion switches off with
+  `prefers-reduced-motion`. Custom icons and SVG illustrations (adire-inspired patterns) live in
+  `src/components/marketing/icons.tsx` and `illustrations/`.
+- The hero prompt does not send the question anywhere; it takes people to sign-up with their role.
+
+### Brand type, SEO, favicon and auth screens, 2026-12-02
+
+- Fonts: HAL Matex (sans) and Proto Mono (labels, eyebrows, indexes) load through `next/font/local`
+  as WOFF2 subsets in `public/fonts/`. The TTFs stay only for the Open Graph image (satori needs TTF).
+- SEO: full metadata in `src/app/layout.tsx` (metadataBase, title template, Open Graph, Twitter,
+  robots, viewport), per-page titles and canonicals, `noindex` on the app area and password pages,
+  `robots.ts`, `sitemap.ts`, `manifest.ts`, Organization and WebSite JSON-LD on the home page, and
+  a generated social card at `/opengraph-image`. **Set `NEXT_PUBLIC_SITE_URL` in production**,
+  otherwise canonical, sitemap and OG URLs point to localhost.
+- Favicon set: `src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, plus 192/512/maskable PNGs in
+  `public/`. The proxy matcher skips static assets and the OG image route.
+- Auth screens redesigned (`src/components/auth/auth-stage.tsx`): framed white card on a ruled
+  paper grid with illustrations; form styling is scoped under `.auth-scope` in `globals.css`.
+
 ## Later
 
 - Reranking (out of scope for step 02). Consider `hnsw.iterative_scan` once the library is large
@@ -144,7 +177,9 @@
   also work when opened in a different browser (the callback already supports it).
 - Cache `getActiveJurisdictions()` with `"use cache"` and a cache tag once jurisdictions change
   through an admin flow.
+- Social sign-in buttons (Google etc.) on the auth screens once OAuth is set up in Supabase.
 - Prefill the email on `/forgot-password` when it is opened from Settings.
+- Landing: replace the pricing copy once the business model is decided; check the font licence covers web embedding.
 
 ## Known issues
 
@@ -154,3 +189,4 @@
   passed.
 - A 404 on a protected path shows only after sign-in (signed-out users are sent to `/sign-in`
   first). This is expected with default-deny.
+- Turbopack can serve a stale `globals.css` after edits. Restart the dev server or delete `.next`.

@@ -16,7 +16,7 @@ import {
 import { routes } from "@/config/site";
 import { getCurrentUser } from "@/server/queries/profile";
 
-export const metadata: Metadata = { title: "Set a new password" };
+export const metadata: Metadata = { title: "Set a new password", robots: { index: false, follow: false } };
 
 export default function UpdatePasswordPage() {
   return (
@@ -33,7 +33,7 @@ async function UpdatePasswordContent() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">Link expired</CardTitle>
+          <CardTitle>Link expired</CardTitle>
           <CardDescription>
             This password reset link is invalid or has expired. Please request a new one.
           </CardDescription>
@@ -50,7 +50,7 @@ async function UpdatePasswordContent() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Set a new password</CardTitle>
+        <CardTitle>Set a new password</CardTitle>
         <CardDescription>Choose a new password for {user.email}.</CardDescription>
       </CardHeader>
       <CardContent>

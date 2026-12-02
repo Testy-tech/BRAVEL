@@ -1,6 +1,23 @@
 export const siteConfig = {
-  name: "LegalAI (working name)",
-  description: "AI legal research, drafting and lawyer matching.",
+  name: "Ofin",
+  /** Short line used after the name in titles and social cards. */
+  tagline: "Legal answers you can check, and verified lawyers",
+  description:
+    "Plain-language legal information and AI legal research grounded in real statutes and judgments, plus verified lawyers in your jurisdiction. Starting with Lagos State, Nigeria.",
+  keywords: [
+    "Nigerian law",
+    "Lagos State law",
+    "find a lawyer in Lagos",
+    "verified lawyers Nigeria",
+    "legal research Nigeria",
+    "tenancy law Lagos",
+    "AI legal research",
+    "plain-language legal information",
+    "statutes and judgments",
+    "legal drafting templates",
+  ],
+  locale: "en_GB",
+  themeColor: "#f6f5f1",
 };
 
 /**

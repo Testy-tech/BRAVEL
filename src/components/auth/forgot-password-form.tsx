@@ -41,7 +41,7 @@ export function ForgotPasswordForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Reset your password</CardTitle>
+        <CardTitle>Reset your password</CardTitle>
         <CardDescription>
           Enter the email you signed up with and we will send you a link to set a new password.
         </CardDescription>

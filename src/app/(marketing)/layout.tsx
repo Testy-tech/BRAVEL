@@ -1,34 +1,29 @@
-import Link from "next/link";
-
-import { SiteLogo } from "@/components/layout/site-logo";
-import { Button } from "@/components/ui/button";
-import { routes, siteConfig } from "@/config/site";
+import { SideRail } from "@/components/marketing/side-rail";
+import { SiteFooter } from "@/components/marketing/site-footer";
+import { SiteNav } from "@/components/marketing/site-nav";
+import { SmoothScroll } from "@/components/marketing/smooth-scroll";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
-          <SiteLogo />
-          <Button variant="ghost" asChild>
-            <Link href={routes.signIn}>Sign in</Link>
-          </Button>
+    <SmoothScroll>
+      <div className="flex min-h-full flex-1 flex-col bg-paper text-ink selection:bg-lime selection:text-ink">
+        <a
+          href="#main"
+          className="fixed top-2 left-2 z-[60] -translate-y-20 bg-ink px-3 py-2 text-sm text-paper transition-transform focus:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <SiteNav />
+        <SideRail />
+        <div className="flex flex-1 flex-col pt-nav lg:pr-rail">
+          <div className="mx-0 flex flex-1 flex-col border-ink/10 lg:mx-6 lg:border-x">
+            <main id="main" className="flex flex-1 flex-col">
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
         </div>
-      </header>
-      <main className="flex flex-1 flex-col">{children}</main>
-      <footer className="border-t">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground">
-          <p>{siteConfig.name}</p>
-          <nav aria-label="Legal" className="flex gap-4">
-            <Link href={routes.terms} className="hover:text-foreground hover:underline">
-              Terms
-            </Link>
-            <Link href={routes.privacy} className="hover:text-foreground hover:underline">
-              Privacy
-            </Link>
-          </nav>
-        </div>
-      </footer>
-    </div>
+      </div>
+    </SmoothScroll>
   );
 }

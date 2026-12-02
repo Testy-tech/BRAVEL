@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ScaleIcon } from "lucide-react";
 
+import { OfinMark } from "@/components/brand/ofin-mark";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -14,13 +14,11 @@ export function SiteLogo({ href = "/", className }: SiteLogoProps) {
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "inline-flex items-center gap-2 rounded-md text-lg font-medium tracking-[-0.03em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className,
       )}
     >
-      <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-        <ScaleIcon className="size-4" aria-hidden="true" />
-      </span>
+      <OfinMark className="size-6" />
       <span className="truncate">{siteConfig.name}</span>
     </Link>
   );

@@ -12,7 +12,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -53,8 +52,14 @@ export function SignInForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Sign in</CardTitle>
-        <CardDescription>Welcome back. Enter your email and password.</CardDescription>
+        <CardTitle>Welcome back</CardTitle>
+        <CardDescription>Sign in to continue</CardDescription>
+        <p className="mt-3 text-sm text-ink/80">
+          Don&apos;t have an account?{" "}
+          <Link href={routes.signUp} className="font-medium text-ink underline underline-offset-4 hover:text-cobalt">
+            Sign up
+          </Link>
+        </p>
       </CardHeader>
       <CardContent>
         <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
@@ -88,7 +93,7 @@ export function SignInForm() {
                     <FieldLabel htmlFor="password">Password</FieldLabel>
                     <Link
                       href={routes.forgotPassword}
-                      className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      className="text-xs text-ink/65 underline-offset-4 hover:text-ink hover:underline"
                     >
                       Forgot password?
                     </Link>
@@ -111,14 +116,6 @@ export function SignInForm() {
           </FieldGroup>
         </form>
       </CardContent>
-      <CardFooter className="justify-center text-sm text-muted-foreground">
-        <p>
-          New here?{" "}
-          <Link href={routes.signUp} className="font-medium text-foreground underline underline-offset-4">
-            Create an account
-          </Link>
-        </p>
-      </CardFooter>
     </Card>
   );
 }
