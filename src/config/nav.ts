@@ -36,7 +36,7 @@ export type NavGroup = { label?: string; items: NavItem[] };
 export const features = {
   lawyerProfiles: true,
   directory: true,
-  requests: false,
+  requests: true,
   messaging: false,
   research: false,
   ask: false,

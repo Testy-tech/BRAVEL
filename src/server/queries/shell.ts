@@ -25,10 +25,25 @@ export async function getShellSummary(profile: CurrentProfile): Promise<ShellSum
   }
 
   if (profile.role === "client") {
+    // Lawyers who accepted an open request and are waiting for the client to confirm.
+    const { data: waiting } = await supabase
+      .from("request_recipients")
+      .select("id, matter_requests!inner(status)")
+      .eq("status", "accepted")
+      .eq("matter_requests.status", "open");
+    const n = waiting?.length ?? 0;
+    if (n > 0) {
+      return {
+        title: "Your requests",
+        tag: { label: `${n} to confirm`, tone: "lime" },
+        text: n === 1 ? "A lawyer accepted. Confirm to connect." : "Lawyers accepted. Choose who to connect with.",
+        cta: { href: routes.requests, label: "Review requests" },
+      };
+    }
     return {
       title: "Need a person?",
       text: "Verified lawyers in your area. Nothing is shared without your consent.",
-      cta: { href: routes.lawyers, label: "Find a lawyer", soon: !features.directory },
+      cta: features.requests ? { href: routes.newRequest, label: "Find a lawyer" } : { href: routes.lawyers, label: "Find a lawyer", soon: !features.directory },
     };
   }
 
@@ -47,6 +62,16 @@ export async function getShellSummary(profile: CurrentProfile): Promise<ShellSum
     rejected: "Your submission needs changes. See your profile.",
     suspended: "Your profile is hidden from clients.",
   }[status];
+  if (status === "verified" && features.requests) {
+    const { data: inbox } = await supabase.rpc("lawyer_request_inbox");
+    const fresh = (inbox ?? []).filter((r) => r.status === "sent").length;
+    return {
+      title: "Inbox",
+      tag: fresh ? { label: `${fresh} new`, tone: "lime" } : { label: "Verified", tone: "lime" },
+      text: fresh ? "Clients are waiting for an answer." : "Clients in your area can find you.",
+      cta: fresh ? { href: routes.inbox, label: "Open inbox" } : { href: routes.profile, label: "View profile" },
+    };
+  }
   return {
     title: "Verification",
     tag: { label: status === "draft" && !lp ? "Not started" : meta.label, tone },

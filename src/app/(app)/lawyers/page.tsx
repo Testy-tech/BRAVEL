@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/config/site";
 import { commonLanguages } from "@/lib/lawyer";
-import { formatJurisdictionLabel, getCountries, getRegions, type Jurisdiction } from "@/lib/jurisdictions";
+import { formatJurisdictionLabel, getCountries, jurisdictionSelectGroups, type Jurisdiction } from "@/lib/jurisdictions";
 import { findLawyers } from "@/server/queries/directory";
 import { getActiveJurisdictions } from "@/server/queries/jurisdictions";
 import { getPracticeAreas } from "@/server/queries/lawyer-profile";
@@ -62,7 +62,7 @@ async function Directory({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="flex flex-col gap-8">
       <DirectoryFilters
-        jurisdictionGroups={jurisdictionGroups(jurisdictions)}
+        jurisdictionGroups={jurisdictionSelectGroups(jurisdictions)}
         practiceAreas={practiceAreas.map((a) => ({ value: a.id, label: a.name }))}
         languages={commonLanguages}
         value={{ jurisdiction: jurisdiction?.id ?? "", area: area?.id ?? "", language: language ?? "" }}
@@ -107,16 +107,6 @@ async function Directory({ searchParams }: { searchParams: SearchParams }) {
       )}
     </div>
   );
-}
-
-function jurisdictionGroups(list: Jurisdiction[]) {
-  return getCountries(list).map((country) => ({
-    label: country.name,
-    options: [
-      { value: country.id, label: country.has_regions ? `All of ${country.name}` : country.name },
-      ...getRegions(list, country.id).map((r) => ({ value: r.id, label: r.name })),
-    ],
-  }));
 }
 
 /** Why a lawyer is in the results, when it isn't the exact place searched. */

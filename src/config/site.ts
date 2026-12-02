@@ -53,6 +53,7 @@ export const roleRoutes: { prefix: string; roles: readonly Role[] }[] = [
   { prefix: "/templates", roles: ["lawyer", "firm_admin", "platform_admin"] },
   { prefix: "/tools", roles: ["lawyer", "firm_admin", "platform_admin"] },
   { prefix: "/requests", roles: ["client"] },
+  { prefix: "/connections", roles: ["client", "lawyer", "firm_admin"] },
   { prefix: "/ask", roles: ["client"] },
 ];
 

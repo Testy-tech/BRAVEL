@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { DataList, DataRow } from "@/components/app/data-list";
+import { LinkTabs } from "@/components/app/link-tabs";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusTag } from "@/components/app/status-tag";
@@ -12,7 +12,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/config/site";
 import { formatDate } from "@/lib/format";
 import { verificationStatusMeta } from "@/lib/lawyer";
-import { cn } from "@/lib/utils";
 import { adminLawyerTabs, listLawyersForReview, type AdminLawyerTab } from "@/server/queries/admin-lawyers";
 
 export const metadata: Metadata = { title: "Verification · Admin" };
@@ -47,22 +46,11 @@ async function Queue({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <nav aria-label="Filter lawyers" className="flex flex-wrap gap-1 bg-paper-deep p-1">
-        {adminLawyerTabs.map((t) => (
-          <Link
-            key={t}
-            href={`${routes.adminLawyers}?tab=${t}`}
-            aria-current={t === tab ? "page" : undefined}
-            className={cn(
-              "flex h-9 items-center gap-2 px-3 text-sm outline-none transition-colors focus-visible:outline-2 focus-visible:outline-cobalt",
-              t === tab ? "bg-white text-ink" : "text-ink/65 hover:text-ink",
-            )}
-          >
-            {tabLabels[t]}
-            <span className="font-mono text-[0.625rem] text-ink/50">{counts[t]}</span>
-          </Link>
-        ))}
-      </nav>
+      <LinkTabs
+        label="Filter lawyers"
+        current={tab}
+        tabs={adminLawyerTabs.map((t) => ({ key: t, label: tabLabels[t], href: `${routes.adminLawyers}?tab=${t}`, count: counts[t] }))}
+      />
       {rows.length === 0 ? (
         <EmptyState art={<FindLawyerScene className="size-full" />} title="Nothing here" description={tab === "pending" ? "No lawyers are waiting for review." : "No lawyers in this list."} />
       ) : (

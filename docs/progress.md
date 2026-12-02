@@ -223,6 +223,41 @@
 - `EmptyState` only uses the two-column layout when it has an illustration. `TileFiller` fills
   the empty end of a 3-column tile grid.
 
+### Phase D: requests, consent and connections, 2026-12-02
+
+- Migration `0005_requests.sql`: `matter_requests`, `request_recipients`, `consents`
+  (append-only: a trigger allows only setting `withdrawn_at` once; deletes are refused except
+  when an account is deleted), `connections`. Signed-in users only have SELECT through RLS;
+  every write goes through security definer functions:
+  `create_matter_request` (creates and sends in one call, so nothing is stored before consent;
+  clients only; 5 per 24 hours), `send_request` (more lawyers; at most 3 open at once; every
+  lawyer must come out of `match_lawyers`), `respond_to_request`, `mark_request_viewed`,
+  `confirm_connection` (writes the contact consent, opens the connection, releases the other
+  lawyers), `withdraw_consent`, `withdraw_request`, `close_connection`.
+- Lawyers never read requests or consents directly. `lawyer_request_inbox()` returns no client
+  name, email or phone, and only while the summary consent is active. `connection_contacts()`
+  returns contact details only for an active connection with an active contact consent.
+  `my_connections()` hides the client's name from the lawyer once consent is withdrawn.
+- Expiry: `expire_requests()` runs hourly via pg_cron (job `expire-matter-requests`, minute 7).
+  `match_lawyers` now ranks by `lawyer_response_rate` (90 days, null below 3 requests).
+- Database errors use custom SQLSTATEs (OF403/404/409/422/429) with messages written for people;
+  `rpcErrorMessage` shows those and hides anything else.
+- Consent wording and versions live in `src/lib/consent.ts`. Change the version whenever the
+  text changes.
+- Pages: `/requests/new` (describe → choose up to three → consent; preselects a lawyer from
+  `?lawyer=`), `/requests`, `/requests/[id]` (per-lawyer status, connect with consent dialog,
+  stop sharing, send to more, withdraw, timeline), `/inbox` (tabs) and `/inbox/[id]` (opening
+  marks it viewed; accept or decline with an optional reason), `/connections` and
+  `/connections/[id]` (contact card, close matter, withdraw consent; messages arrive in Phase E).
+- Sidebar card is live: clients see lawyers waiting for confirmation; verified lawyers see new
+  requests.
+- Checks: `scripts/checks/phase-d.mjs` (44 checks), including every table and function a lawyer
+  can reach before connecting. End-to-end run with two browser sessions (client and lawyer):
+  request → accept → confirm → both see contacts → client withdraws → lawyer loses name and
+  email on reload.
+- Notification hooks (`notifyRequestSent`, `notifyRequestAnswered`,
+  `notifyConnectionConfirmed`) are stubs until Phase E.
+
 ## Later
 
 - Reranking (out of scope for step 02). Consider `hnsw.iterative_scan` once the library is large

@@ -78,6 +78,125 @@ export type Database = {
           },
         ]
       }
+      connections: {
+        Row: {
+          client_id: string
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          id: string
+          lawyer_id: string
+          request_id: string
+          status: Database["public"]["Enums"]["connection_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          lawyer_id: string
+          request_id: string
+          status?: Database["public"]["Enums"]["connection_status"]
+        }
+        Update: {
+          client_id?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+          request_id?: string
+          status?: Database["public"]["Enums"]["connection_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connections_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connections_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connections_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connections_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "matter_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consents: {
+        Row: {
+          client_id: string
+          granted_at: string
+          id: string
+          lawyer_id: string
+          request_id: string
+          scope: Database["public"]["Enums"]["consent_scope"]
+          withdrawn_at: string | null
+          wording_version: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          granted_at?: string
+          id?: string
+          lawyer_id: string
+          request_id: string
+          scope: Database["public"]["Enums"]["consent_scope"]
+          withdrawn_at?: string | null
+          wording_version: string
+        }
+        Update: {
+          client_id?: string
+          granted_at?: string
+          id?: string
+          lawyer_id?: string
+          request_id?: string
+          scope?: Database["public"]["Enums"]["consent_scope"]
+          withdrawn_at?: string | null
+          wording_version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consents_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consents_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consents_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "matter_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ingestion_runs: {
         Row: {
           chunks_written: number
@@ -467,6 +586,74 @@ export type Database = {
           },
         ]
       }
+      matter_requests: {
+        Row: {
+          budget_range: string | null
+          client_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          jurisdiction_id: string
+          practice_area_id: string
+          source_chat_id: string | null
+          status: Database["public"]["Enums"]["request_status"]
+          summary: string
+          updated_at: string
+          urgency: Database["public"]["Enums"]["request_urgency"]
+        }
+        ComputedFields: never
+        Insert: {
+          budget_range?: string | null
+          client_id: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          jurisdiction_id: string
+          practice_area_id: string
+          source_chat_id?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          summary: string
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["request_urgency"]
+        }
+        Update: {
+          budget_range?: string | null
+          client_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          jurisdiction_id?: string
+          practice_area_id?: string
+          source_chat_id?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          summary?: string
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["request_urgency"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matter_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matter_requests_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matter_requests_practice_area_id_fkey"
+            columns: ["practice_area_id"]
+            isOneToOne: false
+            referencedRelation: "practice_areas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       practice_areas: {
         Row: {
           created_at: string
@@ -534,6 +721,55 @@ export type Database = {
           },
         ]
       }
+      request_recipients: {
+        Row: {
+          created_at: string
+          decline_reason: string | null
+          id: string
+          lawyer_id: string
+          request_id: string
+          responded_at: string | null
+          status: Database["public"]["Enums"]["recipient_status"]
+          viewed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decline_reason?: string | null
+          id?: string
+          lawyer_id: string
+          request_id: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["recipient_status"]
+          viewed_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          decline_reason?: string | null
+          id?: string
+          lawyer_id?: string
+          request_id?: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["recipient_status"]
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_recipients_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "request_recipients_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "matter_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       verification_documents: {
         Row: {
           file_name: string
@@ -575,6 +811,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _send_to_lawyers: {
+        Args: {
+          p_lawyer_ids: string[]
+          p_request_id: string
+          p_wording_version: string
+        }
+        Returns: number
+      }
       admin_set_verification: {
         Args: {
           p_lawyer_id: string
@@ -583,6 +827,45 @@ export type Database = {
         }
         Returns: undefined
       }
+      close_connection: {
+        Args: { p_connection_id: string }
+        Returns: undefined
+      }
+      confirm_connection: {
+        Args: { p_recipient_id: string; p_wording_version: string }
+        Returns: string
+      }
+      connection_contacts: {
+        Args: { p_connection_id: string }
+        Returns: {
+          email: string
+          firm_name: string
+          full_name: string
+          office_city: string
+          phone: string
+        }[]
+      }
+      create_matter_request: {
+        Args: {
+          p_budget_range: string
+          p_jurisdiction_id: string
+          p_lawyer_ids: string[]
+          p_practice_area_id: string
+          p_summary: string
+          p_urgency: Database["public"]["Enums"]["request_urgency"]
+          p_wording_version: string
+        }
+        Returns: string
+      }
+      expire_requests: { Args: Record<PropertyKey, never>; Returns: number }
+      has_active_consent: {
+        Args: {
+          p_lawyer_id: string
+          p_request_id: string
+          p_scope: Database["public"]["Enums"]["consent_scope"]
+        }
+        Returns: boolean
+      }
       is_lawyer_role: { Args: { uid: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_privileged_context: {
@@ -590,9 +873,44 @@ export type Database = {
         Returns: boolean
       }
       jurisdiction_scope: { Args: { jid: string }; Returns: string[] }
+      lawyer_cards: {
+        Args: { p_ids: string[] }
+        Returns: {
+          full_name: string
+          headline: string
+          id: string
+          office_city: string
+          photo_path: string
+        }[]
+      }
+      lawyer_request_inbox: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          budget_range: string
+          connection_id: string
+          decline_reason: string
+          expires_at: string
+          jurisdiction_id: string
+          practice_area_id: string
+          recipient_id: string
+          request_id: string
+          request_status: Database["public"]["Enums"]["request_status"]
+          responded_at: string
+          sent_at: string
+          status: Database["public"]["Enums"]["recipient_status"]
+          summary: string
+          urgency: Database["public"]["Enums"]["request_urgency"]
+          viewed_at: string
+        }[]
+      }
+      lawyer_response_rate: { Args: { p_lawyer_id: string }; Returns: number }
       lawyer_submission_gaps: {
         Args: { p_lawyer_id: string }
         Returns: string[]
+      }
+      mark_request_viewed: {
+        Args: { p_recipient_id: string }
+        Returns: undefined
       }
       match_lawyers: {
         Args: {
@@ -618,6 +936,23 @@ export type Database = {
           year_of_call: number
         }[]
       }
+      my_connections: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          closed_at: string
+          created_at: string
+          id: string
+          jurisdiction_id: string
+          other_party_id: string
+          other_party_name: string
+          other_party_photo_path: string
+          other_party_role: string
+          practice_area_id: string
+          request_id: string
+          status: Database["public"]["Enums"]["connection_status"]
+          summary: string
+        }[]
+      }
       public_lawyer_profile: {
         Args: { p_id: string }
         Returns: {
@@ -636,6 +971,10 @@ export type Database = {
           verified_at: string
           year_of_call: number
         }[]
+      }
+      respond_to_request: {
+        Args: { p_accept: boolean; p_reason?: string; p_recipient_id: string }
+        Returns: undefined
       }
       search_legal_chunks: {
         Args: {
@@ -670,8 +1009,20 @@ export type Database = {
           year: number
         }[]
       }
+      send_request: {
+        Args: {
+          p_lawyer_ids: string[]
+          p_request_id: string
+          p_wording_version: string
+        }
+        Returns: number
+      }
+      withdraw_consent: { Args: { p_consent_id: string }; Returns: undefined }
+      withdraw_request: { Args: { p_request_id: string }; Returns: undefined }
     }
     Enums: {
+      connection_status: "active" | "closed"
+      consent_scope: "summary" | "contact_details" | "chat_history"
       coverage_level: "full" | "partial" | "coming_soon"
       legal_chunk_kind:
         | "header"
@@ -686,6 +1037,15 @@ export type Database = {
         | "overruled"
         | "unknown"
       legal_doc_type: "constitution" | "statute" | "regulation" | "case"
+      recipient_status:
+        | "sent"
+        | "viewed"
+        | "accepted"
+        | "declined"
+        | "expired"
+        | "withdrawn"
+      request_status: "open" | "matched" | "closed" | "withdrawn" | "expired"
+      request_urgency: "low" | "normal" | "urgent"
       user_role: "client" | "lawyer" | "firm_admin" | "platform_admin"
       verification_doc_kind:
         | "call_certificate"
@@ -827,6 +1187,8 @@ export const Constants = {
   },
   public: {
     Enums: {
+      connection_status: ["active", "closed"],
+      consent_scope: ["summary", "contact_details", "chat_history"],
       coverage_level: ["full", "partial", "coming_soon"],
       legal_chunk_kind: [
         "header",
@@ -843,6 +1205,16 @@ export const Constants = {
         "unknown",
       ],
       legal_doc_type: ["constitution", "statute", "regulation", "case"],
+      recipient_status: [
+        "sent",
+        "viewed",
+        "accepted",
+        "declined",
+        "expired",
+        "withdrawn",
+      ],
+      request_status: ["open", "matched", "closed", "withdrawn", "expired"],
+      request_urgency: ["low", "normal", "urgent"],
       user_role: ["client", "lawyer", "firm_admin", "platform_admin"],
       verification_doc_kind: [
         "call_certificate",

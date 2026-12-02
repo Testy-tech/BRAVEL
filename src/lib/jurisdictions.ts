@@ -41,3 +41,14 @@ export function formatJurisdictionLabel(list: Jurisdiction[], id: string | null)
   const parent = list.find((j) => j.id === jurisdiction.parent_id);
   return parent ? `${parent.name} · ${jurisdiction.name}` : jurisdiction.name;
 }
+
+/** Select options grouped by country: "All of Nigeria", then its regions. */
+export function jurisdictionSelectGroups(list: Jurisdiction[]): { label: string; options: { value: string; label: string }[] }[] {
+  return getCountries(list).map((country) => ({
+    label: country.name,
+    options: [
+      { value: country.id, label: country.has_regions ? `All of ${country.name}` : country.name },
+      ...getRegions(list, country.id).map((r) => ({ value: r.id, label: r.name })),
+    ],
+  }));
+}
