@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Home" };
 
 export default function DashboardPage() {
   return (
-    <div data-bleed>
+    <div>
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent />
       </Suspense>

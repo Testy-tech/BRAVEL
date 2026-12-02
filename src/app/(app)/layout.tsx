@@ -23,7 +23,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <AppShell />
         </Suspense>
         <div className="flex flex-1 flex-col pt-nav transition-[padding] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] lg:pl-(--sidebar-w)">
-          <main id="main" className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col px-4 pt-8 pb-20 has-[[data-bleed]]:max-w-none has-[[data-bleed]]:p-0 sm:px-6 lg:px-10 lg:pt-10">
+          {/* Width and padding come from the nested layouts: (page) is contained, the dashboard is full-bleed. */}
+          <main id="main" className="flex w-full flex-1 flex-col">
             {children}
           </main>
         </div>
