@@ -78,6 +78,130 @@ export type Database = {
           },
         ]
       }
+      ai_usage: {
+        Row: {
+          called_llm: boolean
+          created_at: string
+          id: string
+          input_tokens: number
+          kind: string
+          output_tokens: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          called_llm?: boolean
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          kind: string
+          output_tokens?: number
+          user_id: string
+        }
+        Update: {
+          called_llm?: boolean
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          kind?: string
+          output_tokens?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          chat_id: string
+          citations: NonNullable<Json>
+          content: string
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["chat_role"]
+          status: Database["public"]["Enums"]["chat_message_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          citations?: NonNullable<Json>
+          content: string
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["chat_role"]
+          status?: Database["public"]["Enums"]["chat_message_status"]
+        }
+        Update: {
+          chat_id?: string
+          citations?: NonNullable<Json>
+          content?: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["chat_role"]
+          status?: Database["public"]["Enums"]["chat_message_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
+        Row: {
+          created_at: string
+          id: string
+          jurisdiction_id: string
+          mode: Database["public"]["Enums"]["chat_mode"]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          jurisdiction_id: string
+          mode: Database["public"]["Enums"]["chat_mode"]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          jurisdiction_id?: string
+          mode?: Database["public"]["Enums"]["chat_mode"]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chats_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chats_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       connections: {
         Row: {
           client_id: string
@@ -691,6 +815,13 @@ export type Database = {
             referencedRelation: "practice_areas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "matter_requests_source_chat_fk"
+            columns: ["source_chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
         ]
       }
       messages: {
@@ -991,14 +1122,24 @@ export type Database = {
         }
         Returns: undefined
       }
+      attach_chat_to_request: {
+        Args: {
+          p_chat_id: string
+          p_request_id: string
+          p_wording_version: string
+        }
+        Returns: undefined
+      }
       can_read_connection: {
         Args: { p_connection_id: string }
         Returns: boolean
       }
+      can_read_shared_chat: { Args: { p_chat_id: string }; Returns: boolean }
       can_write_connection: {
         Args: { p_connection_id: string }
         Returns: boolean
       }
+      chat_usage_today: { Args: Record<PropertyKey, never>; Returns: number }
       close_connection: {
         Args: { p_connection_id: string }
         Returns: undefined
@@ -1195,6 +1336,9 @@ export type Database = {
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined }
     }
     Enums: {
+      chat_message_status: "ok" | "no_sources" | "error"
+      chat_mode: "research" | "client_qa"
+      chat_role: "user" | "assistant"
       connection_status: "active" | "closed"
       consent_scope: "summary" | "contact_details" | "chat_history"
       coverage_level: "full" | "partial" | "coming_soon"
@@ -1361,6 +1505,9 @@ export const Constants = {
   },
   public: {
     Enums: {
+      chat_message_status: ["ok", "no_sources", "error"],
+      chat_mode: ["research", "client_qa"],
+      chat_role: ["user", "assistant"],
       connection_status: ["active", "closed"],
       consent_scope: ["summary", "contact_details", "chat_history"],
       coverage_level: ["full", "partial", "coming_soon"],

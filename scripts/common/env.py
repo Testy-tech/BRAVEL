@@ -1,6 +1,6 @@
 """Shared environment loading and Supabase client for the Python scripts.
 
-Reads the repo's .env.local. Never prints secret values.
+Reads the repo's .env.local, then .env (like Next.js). Never prints secret values.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = REPO_ROOT / ".env.local"
+ENV_FALLBACK = REPO_ROOT / ".env"
 
 # On Windows, output piped to a file or another program uses the ANSI code page, which mangles
 # characters like "·" and "–". Terminals are unaffected; make piped output UTF-8.
@@ -23,8 +24,9 @@ for _stream in (sys.stdout, sys.stderr):
 
 
 def load_env(required: list[str]) -> dict[str, str]:
-    """Load .env.local and return the required variables, exiting with a clear message if any is missing."""
+    """Load .env.local then .env, and return the required variables, exiting with a clear message if any is missing."""
     load_dotenv(ENV_FILE, override=False)
+    load_dotenv(ENV_FALLBACK, override=False)
     missing = [name for name in required if not os.environ.get(name, "").strip()]
     if missing:
         sys.exit(
