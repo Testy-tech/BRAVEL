@@ -134,6 +134,7 @@ export function SignUpForm() {
       </CardHeader>
       <CardContent>
         <form
+          method="post"
           noValidate
           onSubmit={
             step === "role"

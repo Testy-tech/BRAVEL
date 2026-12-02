@@ -62,7 +62,7 @@ export function SignInForm() {
         </p>
       </CardHeader>
       <CardContent>
-        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+        <form method="post" noValidate onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
             {message ? <FormMessage variant="error">{message}</FormMessage> : null}
 

@@ -50,7 +50,7 @@ export function ForgotPasswordForm() {
         {result?.status === "success" ? (
           <FormMessage variant="success">{result.message}</FormMessage>
         ) : (
-          <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+          <form method="post" noValidate onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
               {result?.status === "error" ? (
                 <FormMessage variant="error">{result.message}</FormMessage>

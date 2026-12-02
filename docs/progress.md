@@ -278,7 +278,18 @@
 - Still to do in Phase E: bell with live unread count and list, role dashboards with stats,
   notification preferences in Settings, two-browser realtime test.
 
+### Development tunnel and auth form fix, 2026-12-02
+
+- Added `NEXT_DEV_ALLOWED_ORIGINS` (comma-separated hostnames) to configure Next.js's
+  development asset/HMR allowlist. Set the current tunnel in the ignored `.env.local`.
+  Restart `npm run dev` after changing tunnel hosts.
+- Auth forms explicitly use POST so native submission before hydration cannot put
+  passwords or email addresses in the query string. JavaScript is still required for login.
+- Validation: lint, typecheck and production build passed; the installed Next.js origin
+  guard accepts the configured tunnel and localhost. Live tunnel/browser verification remains.
+
 ## Later
+
 
 - Reranking (out of scope for step 02). Consider `hnsw.iterative_scan` once the library is large
   and jurisdiction filters leave too few semantic candidates.
