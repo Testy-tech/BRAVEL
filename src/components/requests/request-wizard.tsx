@@ -19,7 +19,7 @@ import { consentWording } from "@/lib/consent";
 import { urgencyMeta } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 import { requestDetailsSchema, requestLimits, urgencies, type RequestDetails, type RequestDetailsInput } from "@/lib/validation/requests";
-import { previewShortlist, submitRequest } from "@/server/actions/requests";
+import { previewShortlist, shareChatWithRequest, submitRequest } from "@/server/actions/requests";
 import type { DirectoryLawyer } from "@/server/queries/directory";
 
 type Option = { value: string; label: string };
@@ -29,18 +29,21 @@ type Props = {
   defaults: { jurisdictionId: string; practiceAreaId: string };
   /** A lawyer chosen from their profile; preselected if they match. */
   preselect: { id: string; name: string } | null;
+  /** The client's Ask conversation this request came from; sharing it needs its own consent. */
+  sourceChatId?: string | null;
 };
 
 const steps = ["Describe", "Choose", "Consent"] as const;
 
 /** Describe the matter → pick up to three lawyers → consent and send. Nothing is stored until the last step. */
-export function RequestWizard({ jurisdictionGroups, practiceAreas, defaults, preselect }: Props) {
+export function RequestWizard({ jurisdictionGroups, practiceAreas, defaults, preselect, sourceChatId = null }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [details, setDetails] = useState<RequestDetails | null>(null);
   const [shortlist, setShortlist] = useState<DirectoryLawyer[]>([]);
   const [chosen, setChosen] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
+  const [shareChat, setShareChat] = useState(false);
   const [isPending, startTransition] = useTransition();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -73,6 +76,10 @@ export function RequestWizard({ jurisdictionGroups, practiceAreas, defaults, pre
     startTransition(async () => {
       const result = await submitRequest({ details, lawyerIds: chosen, consent, consentVersion: consentWording.summary.version });
       if (result.status === "error") return void toast.error(result.message);
+      if (sourceChatId && shareChat) {
+        const shared = await shareChatWithRequest(result.requestId, sourceChatId);
+        if (shared.status === "error") toast.error(shared.message);
+      }
       toast.success("Request sent.");
       router.push(`${routes.requests}/${result.requestId}`);
     });
@@ -99,6 +106,13 @@ export function RequestWizard({ jurisdictionGroups, practiceAreas, defaults, pre
       <h2 ref={headingRef} tabIndex={-1} className="text-[clamp(1.5rem,2.4vw,2rem)] leading-none tracking-[-0.04em] text-ink outline-none">
         {step === 0 ? "What do you need help with?" : step === 1 ? "Choose up to three lawyers" : "Check and send"}
       </h2>
+
+      {step === 0 && sourceChatId ? (
+        <p className="max-w-3xl border border-ink/10 bg-lilac/40 px-4 py-3 text-sm text-ink/80">
+          You came here from Ask. At the last step you can choose whether to share that conversation with the lawyers you pick. It is
+          not shared unless you tick the box.
+        </p>
+      ) : null}
 
       {step === 0 ? (
         <form noValidate onSubmit={(e) => void form.handleSubmit(onDescribe)(e)} className="flex flex-col gap-8">
@@ -287,6 +301,18 @@ export function RequestWizard({ jurisdictionGroups, practiceAreas, defaults, pre
               checked={consent}
               onCheckedChange={setConsent}
             />
+            {sourceChatId ? (
+              <ConsentBox
+                id="consent-chat"
+                title={consentWording.chatHistory.title}
+                text={consentWording.chatHistory.text}
+                checkbox={consentWording.chatHistory.checkbox}
+                version={consentWording.chatHistory.version}
+                checked={shareChat}
+                onCheckedChange={setShareChat}
+                className="border-ink/20"
+              />
+            ) : null}
             <div className="flex justify-between gap-3">
               <Button type="button" variant="outline" size="lg" onClick={() => go(1)}>
                 Back

@@ -304,6 +304,31 @@
 - Validation: lint, typecheck and production build passed; the installed Next.js origin
   guard accepts the configured tunnel and localhost. Live tunnel/browser verification remains.
 
+### Phase F: legal research chat, 2026-12-02
+
+- Implemented in `d84ae5e`: role-scoped chats, server-written messages, usage logging,
+  retrieval/relevance gate, streamed answers, checked citations and the library viewer.
+  Every answer carries the AI disclaimer; source passages carry source and licence credits.
+- Configuration uses Opus 5.5, medium effort; daily limits are 60 research / 25 client Q&A,
+  as recorded in the handoff. No relevant source means no Claude call.
+- Citation checks pass, including rejection of a fabricated [9]. Lint, typecheck and build pass.
+- Outstanding acceptance: ten cited answers against the real corpus. The library currently has
+  fictional fixtures only, and Anthropic credit is exhausted. No live quality claim is made.
+
+### Phase G: client Q&A and explicit chat sharing, 2026-12-02
+
+- `/ask`, saved conversations, landing prompt handoff, anonymised storage and lawyer handoff
+  are wired up. Request defaults validate practice area, active jurisdiction and chat ownership.
+- Separate, initially unticked chat consent controls access. Migration 0010 was already applied;
+  it was reviewed without alteration. Withdrawing summary consent also revokes chat access.
+- `scripts/checks/phase-g-e2e.mjs` preserves the browser/database checks, including the complete
+  wizard opt-in flow. Temporary accounts are deleted afterwards; the owner's account is untouched.
+- AI scripts pass: citations, 31 personal-detail examples plus unchanged legal text, advice
+  checks and practice-area guesses. Lint, typecheck and production build pass.
+- Known limits: uncued names such as “Adebayo the caretaker” and “I paid Bisi” are missed by
+  regex anonymisation. Ten live answers without advice phrasing remain blocked by Anthropic
+  credit and the real corpus. Error answers are excluded from the lawyer's shared conversation.
+
 ## Later
 
 

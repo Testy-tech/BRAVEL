@@ -14,10 +14,12 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
 // Nigerian mobiles (+234 / 234 / 0, then 7/8/9 + 0/1) and other international numbers (+CC …).
 const PHONE_NG = /(?<![\w+])(?:\+?234[\s-]?|0)[789][01]\d(?:[\s-]?\d){7}(?!\d)/g;
 const PHONE_INTL = /(?<![\w])\+\d{1,3}(?:[\s-]?\(?\d+\)?){2,6}(?=\D|$)/g;
-const STREET_WORDS = "Street|St|Road|Rd|Avenue|Ave|Close|Crescent|Cres|Way|Estate|Lane|Ln|Drive|Dr|Boulevard|Blvd";
+// Full words end at a word boundary; abbreviations may take their own full stop ("St."), so a
+// sentence's full stop after "Street" stays in the text.
+const STREET_WORDS = String.raw`(?:Street|Road|Avenue|Close|Crescent|Way|Estate|Lane|Drive|Boulevard)\b|(?:St|Rd|Ave|Cres|Ln|Dr|Blvd)\b\.?`;
 // "12 Adeola Odeku Street", "4B, Admiralty Way", "No. 7 Bode Thomas St."
 const ADDRESS = new RegExp(
-  String.raw`\b(?:No\.?\s*)?\d{1,5}[A-Za-z]?,?\s+(?:[A-Z][A-Za-z'’-]*\s+){1,4}(?:${STREET_WORDS})\b\.?`,
+  String.raw`\b(?:No\.?\s*)?\d{1,5}[A-Za-z]?,?\s+(?:[A-Z][A-Za-z'’-]*\s+){1,4}(?:${STREET_WORDS})`,
   "g",
 );
 const TITLE = String.raw`(?:Mr|Mrs|Ms|Miss|Mister|Madam|Chief|Dr|Barr|Barrister|Prof|Professor|Alhaji|Alhaja|Engr|Pastor|Rev|Hon|Sir|Lady)`;

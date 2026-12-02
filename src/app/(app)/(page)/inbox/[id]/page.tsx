@@ -42,7 +42,14 @@ async function InboxItem({ params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
   await supabase.rpc("mark_request_viewed", { p_recipient_id: id });
 
-  const [items, jurisdictions, areas] = await Promise.all([getInbox(), getActiveJurisdictions(), getPracticeAreas()]);
+  const [items, jurisdictions, areas, shared] = await Promise.all([
+    getInbox(),
+    getActiveJurisdictions(),
+    getPracticeAreas(),
+    supabase.rpc("shared_chat_for_recipient", { p_recipient_id: id }),
+  ]);
+  // The client's Ask conversation, only if they ticked "share this conversation" (anonymised).
+  const conversation = shared.data ?? [];
   const item = items.find((i) => i.recipientId === id);
   if (!item) notFound();
 
@@ -101,12 +108,30 @@ async function InboxItem({ params }: { params: Promise<{ id: string }> }) {
           </dl>
         </Section>
 
+        {conversation.length > 0 ? (
+          <Section
+            index={2}
+            label="Context"
+            title="The client's questions in Ask"
+            description="Shared with their consent. Personal details were removed before the AI saw them. AI answers are general information, not advice."
+          >
+            <ol className="flex max-w-2xl flex-col gap-3">
+              {conversation.map((m, i) => (
+                <li key={i} className={m.role === "user" ? "self-end bg-paper-deep px-4 py-3 text-[0.9375rem] text-ink sm:max-w-[85%]" : "border-l-2 border-ink/15 pl-4 text-sm leading-relaxed whitespace-pre-line text-ink/70"}>
+                  <span className="sr-only">{m.role === "user" ? "Client asked: " : "Answer: "}</span>
+                  {m.content}
+                </li>
+              ))}
+            </ol>
+          </Section>
+        ) : null}
+
         {canAnswer ? (
-          <Section index={2} label="Your answer" title="Can you help?" description="If you accept, the client decides whether to connect. Their name and contact details are shared only if they confirm.">
+          <Section index={conversation.length > 0 ? 3 : 2} label="Your answer" title="Can you help?" description="If you accept, the client decides whether to connect. Their name and contact details are shared only if they confirm.">
             <RespondActions recipientId={item.recipientId} />
           </Section>
         ) : item.status === "declined" ? (
-          <Section index={2} label="Your answer" title="You declined">
+          <Section index={conversation.length > 0 ? 3 : 2} label="Your answer" title="You declined">
             {item.declineReason ? <p className="text-sm text-ink/70">“{item.declineReason}”</p> : <p className="text-sm text-ink/60">No reason given.</p>}
           </Section>
         ) : null}

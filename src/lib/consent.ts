@@ -9,6 +9,12 @@ export const consentWording = {
     text: "We will share this summary, without your name or contact details, with the lawyers you picked. You can withdraw at any time.",
     checkbox: "I agree to share this summary with the lawyers I picked.",
   },
+  chatHistory: {
+    version: "chat-2026-12-v1",
+    title: "Share your conversation (optional)",
+    text: "We will also share your questions and the answers from Ask with these lawyers, so they have more context. Personal details were already removed before anything was sent to the AI. You can withdraw this at any time.",
+    checkbox: "I agree to share this conversation with the lawyers I picked.",
+  },
   contactDetails: {
     version: "contact-2026-12-v1",
     title: "Share contact details",

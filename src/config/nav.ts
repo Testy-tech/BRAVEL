@@ -39,7 +39,7 @@ export const features = {
   requests: true,
   messaging: true,
   research: true,
-  ask: false,
+  ask: true,
   templates: false,
   summarise: false,
   reports: false,

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { RequestWizard } from "@/components/requests/request-wizard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { jurisdictionSelectGroups } from "@/lib/jurisdictions";
+import { getChat } from "@/server/queries/chats";
 import { getPublicLawyer } from "@/server/queries/directory";
 import { getActiveJurisdictions } from "@/server/queries/jurisdictions";
 import { getPracticeAreas } from "@/server/queries/lawyer-profile";
@@ -34,11 +35,18 @@ async function Wizard({ searchParams }: { searchParams: SearchParams }) {
   const [params, profile, jurisdictions, practiceAreas] = await Promise.all([searchParams, requireProfile(), getActiveJurisdictions(), getPracticeAreas()]);
   const lawyerParam = Array.isArray(params.lawyer) ? params.lawyer[0] : params.lawyer;
   const lawyer = lawyerParam && UUID.test(lawyerParam) ? await getPublicLawyer(lawyerParam) : null;
-  const areaParam = Array.isArray(params.area) ? params.area[0] : params.area;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const areaParam = one(params.area);
+  const jurisdictionParam = one(params.jurisdiction);
+  const chatParam = one(params.chat);
 
+  // ?area= takes an id or a slug (from the Ask handoff); ?jurisdiction= must be an active one.
   const practiceAreaId =
-    practiceAreas.find((a) => a.id === areaParam)?.id ?? (lawyer?.practiceAreaIds.length === 1 ? lawyer.practiceAreaIds[0] : "") ?? "";
-  const jurisdictionId = profile.defaultJurisdictionId ?? jurisdictions[0]?.id ?? "";
+    practiceAreas.find((a) => a.id === areaParam || a.slug === areaParam)?.id ?? (lawyer?.practiceAreaIds.length === 1 ? lawyer.practiceAreaIds[0] : "") ?? "";
+  const jurisdictionId =
+    jurisdictions.find((j) => j.id === jurisdictionParam)?.id ?? profile.defaultJurisdictionId ?? jurisdictions[0]?.id ?? "";
+  // Only the client's own Ask conversation can be offered (RLS returns no row otherwise).
+  const sourceChatId = chatParam && UUID.test(chatParam) ? ((await getChat(chatParam))?.mode === "client_qa" ? chatParam : null) : null;
 
   return (
     <RequestWizard
@@ -46,6 +54,7 @@ async function Wizard({ searchParams }: { searchParams: SearchParams }) {
       practiceAreas={practiceAreas.map((a) => ({ value: a.id, label: a.name }))}
       defaults={{ jurisdictionId, practiceAreaId }}
       preselect={lawyer ? { id: lawyer.id, name: lawyer.name } : null}
+      sourceChatId={sourceChatId}
     />
   );
 }

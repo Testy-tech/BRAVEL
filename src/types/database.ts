@@ -1332,6 +1332,14 @@ export type Database = {
         }
         Returns: number
       }
+      shared_chat_for_recipient: {
+        Args: { p_recipient_id: string }
+        Returns: {
+          content: string
+          created_at: string
+          role: Database["public"]["Enums"]["chat_role"]
+        }[]
+      }
       withdraw_consent: { Args: { p_consent_id: string }; Returns: undefined }
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined }
     }

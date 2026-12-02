@@ -70,6 +70,22 @@ export async function submitRequest(input: unknown): Promise<SubmitResult> {
   return { status: "success", requestId: data };
 }
 
+/** Shares the client's Ask conversation with the request's lawyers (its own consent, chat_history). */
+export async function shareChatWithRequest(requestId: unknown, chatId: unknown): Promise<ActionResult> {
+  await requireClient();
+  const r = idSchema.safeParse(requestId);
+  const c = idSchema.safeParse(chatId);
+  if (!r.success || !c.success) return actionError("We could not find that conversation.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("attach_chat_to_request", {
+    p_request_id: r.data,
+    p_chat_id: c.data,
+    p_wording_version: consentWording.chatHistory.version,
+  });
+  if (error) return actionError(rpcErrorMessage(error, "We could not share the conversation."));
+  return actionSuccess("Conversation shared.");
+}
+
 export async function sendToMoreLawyers(input: unknown): Promise<ActionResult> {
   await requireClient();
   const parsed = sendMoreSchema.safeParse(input);

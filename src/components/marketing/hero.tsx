@@ -319,8 +319,9 @@ function PromptBox() {
       className="text-left"
       onSubmit={(e) => {
         e.preventDefault();
-        // The question itself is not sent anywhere yet: we only take people to sign up.
-        router.push(`${routes.signUp}?role=${role}`);
+        // Signed in: /start opens Ask or Research with the question. Signed out: sign-up.
+        const params = new URLSearchParams({ role, q: value.trim() });
+        router.push(`${routes.start}?${params.toString()}`);
       }}
     >
       <div className="mb-3 flex items-center gap-1" role="group" aria-label="I am">

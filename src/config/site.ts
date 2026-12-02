@@ -35,6 +35,8 @@ export const publicRoutes = [
   "/forgot-password",
   "/update-password",
   "/auth",
+  // Landing prompt hand-off: decides between sign-up and Ask/Research itself.
+  "/start",
   // Called by the scheduler, not by users; the route checks CRON_SECRET itself.
   "/api/cron",
 ] as const;
@@ -67,6 +69,7 @@ export const routes = {
   updatePassword: "/update-password",
   authCallback: "/auth/callback",
   onboarding: "/onboarding",
+  start: "/start",
   dashboard: "/dashboard",
   settings: "/settings",
   terms: "/terms",
