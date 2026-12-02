@@ -275,8 +275,24 @@
 - `/connections/[id]` now has a live chat thread (Realtime, optimistic send, read receipts,
   attachments through 60-second signed links).
 - Checks: `scripts/checks/phase-e.mjs` (29 checks).
-- Still to do in Phase E: bell with live unread count and list, role dashboards with stats,
-  notification preferences in Settings, two-browser realtime test.
+
+### Phase E (part 2): bell, dashboards, preferences, 2026-12-02
+
+- Notification bell (`notification-bell.tsx`): server-rendered feed, live updates over Realtime,
+  opening it marks the shown items read (`mark_notifications_read`). Copy and links per type in
+  `src/lib/notifications.ts`.
+- Realtime fix: `subscribeAsUser()` (`src/lib/supabase/realtime.ts`) loads the session and calls
+  `realtime.setAuth()` before subscribing. Subscribing straight away joined as anon and the
+  server rejected the `notifications` filter ("invalid column for filter"). The message thread
+  uses the same helper.
+- Dashboards under the prompt (`dashboard-panels.tsx`, `getDashboard()`): client stats and recent
+  requests; lawyer verification card (unverified) or stats and inbox preview; admin pending
+  verifications, library size, ingestion runs and admin actions.
+- Settings → [03] Notifications: square toggles per email type, saved on change
+  (`updateEmailPreference`, upsert under RLS). Verification emails only shown to lawyers.
+- Acceptance: two-browser Playwright run (scratch script) passed: bell count rises live,
+  the list shows the message, opening marks read, a message arrives live in the other browser,
+  no page errors. Non-party read access is covered by `scripts/checks/phase-e.mjs`.
 
 ### Development tunnel and auth form fix, 2026-12-02
 

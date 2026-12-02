@@ -1,3 +1,4 @@
+import type { NotificationFeedProps } from "@/components/app/shell/notification-bell";
 import type { NavGroup } from "@/config/nav";
 
 export type ShellUser = {
@@ -22,6 +23,6 @@ export type ShellProps = {
   summary: ShellSummary;
   primaryAction: { href: string; label: string; soon: boolean };
   jurisdictionLabel: string | null;
-  unreadCount: number;
+  notifications: NotificationFeedProps;
   isAdmin: boolean;
 };

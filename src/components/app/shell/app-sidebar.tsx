@@ -20,7 +20,7 @@ export function isActivePath(pathname: string, href: string) {
 }
 
 /** Desktop sidebar: expands to labels or collapses to an icon rail. */
-export function AppSidebar({ groups, user, summary, unreadCount, isAdmin }: ShellProps) {
+export function AppSidebar({ groups, user, summary, notifications, isAdmin }: ShellProps) {
   const collapsed = useSidebarCollapsed();
   const pathname = usePathname();
 
@@ -98,7 +98,7 @@ export function AppSidebar({ groups, user, summary, unreadCount, isAdmin }: Shel
           </div>
         )}
         <SummaryAction cta={summary.cta} collapsed={collapsed} />
-        <UserMenu user={user} unreadCount={unreadCount} collapsed={collapsed} isAdmin={isAdmin} />
+        <UserMenu user={user} notifications={notifications} collapsed={collapsed} isAdmin={isAdmin} />
       </div>
     </aside>
   );

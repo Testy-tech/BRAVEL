@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/section";
 import { Reveal } from "@/components/motion/reveal";
+import { EmailPreferencesForm, type PreferenceRow } from "@/components/settings/email-preferences";
 import { JurisdictionForm } from "@/components/settings/jurisdiction-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/config/site";
 import { roleLabels } from "@/lib/roles";
 import { getActiveJurisdictions } from "@/server/queries/jurisdictions";
+import { getEmailPreferences } from "@/server/queries/preferences";
 import { requireProfile } from "@/server/queries/profile";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -29,7 +31,16 @@ export default function SettingsPage() {
 
 async function SettingsContent() {
   const profile = await requireProfile();
-  const jurisdictions = await getActiveJurisdictions();
+  const [jurisdictions, preferences] = await Promise.all([getActiveJurisdictions(), getEmailPreferences()]);
+  const isLawyer = profile.role === "lawyer" || profile.role === "firm_admin";
+  const rows: PreferenceRow[] = [
+    isLawyer
+      ? { key: "email_requests", label: "Requests", hint: "New client requests and requests that expire." }
+      : { key: "email_requests", label: "Requests", hint: "When a lawyer accepts or declines your request." },
+    { key: "email_connections", label: "Connections", hint: isLawyer ? "When a client confirms a connection." : "When you're connected with a lawyer." },
+    ...(isLawyer ? [{ key: "email_verification", label: "Verification", hint: "Decisions on your verification, and a reminder before it expires." } satisfies PreferenceRow] : []),
+    { key: "email_messages", label: "New messages", hint: "At most one email per conversation each hour." },
+  ];
 
   return (
     <Reveal on="mount" className="flex flex-col gap-14">
@@ -45,7 +56,15 @@ async function SettingsContent() {
         </div>
       </Section>
 
-      <Section index={3} label="Account" title="Password" description="We will email you a secure link to set a new password.">
+      {profile.role === "platform_admin" ? null : (
+        <Section index={3} label="Notifications" title="Email" description="Choose what we email you about. You'll always see updates in the app.">
+          <div className="max-w-xl">
+            <EmailPreferencesForm rows={rows} initial={preferences} />
+          </div>
+        </Section>
+      )}
+
+      <Section index={profile.role === "platform_admin" ? 3 : 4} label="Account" title="Password" description="We will email you a secure link to set a new password.">
         <Button variant="outline" asChild>
           <Link href={routes.forgotPassword}>Change password</Link>
         </Button>

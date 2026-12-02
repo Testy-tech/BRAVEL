@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { SettingsIcon, SignOutIcon, LibraryIcon } from "@/components/app/app-icons";
 import type { ShellUser } from "@/components/app/shell/shell-types";
-import { NotificationBell } from "@/components/app/shell/notification-bell";
+import { NotificationBell, type NotificationFeedProps } from "@/components/app/shell/notification-bell";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,10 +18,10 @@ import { routes } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/server/actions/auth";
 
-type UserMenuProps = { user: ShellUser; unreadCount: number; collapsed?: boolean; isAdmin?: boolean };
+type UserMenuProps = { user: ShellUser; notifications: NotificationFeedProps; collapsed?: boolean; isAdmin?: boolean };
 
 /** Bottom row of the sidebar: initials square, name, notification bell. */
-export function UserMenu({ user, unreadCount, collapsed = false, isAdmin = false }: UserMenuProps) {
+export function UserMenu({ user, notifications, collapsed = false, isAdmin = false }: UserMenuProps) {
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -81,7 +81,7 @@ export function UserMenu({ user, unreadCount, collapsed = false, isAdmin = false
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <NotificationBell unreadCount={unreadCount} className={collapsed ? "h-nav w-full border-b border-ink/10" : "w-nav border-l border-ink/10"} />
+      <NotificationBell feed={notifications} className={collapsed ? "h-nav w-full border-b border-ink/10" : "w-nav border-l border-ink/10"} />
     </div>
   );
 }

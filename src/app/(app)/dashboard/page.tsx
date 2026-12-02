@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { HomePrompt } from "@/components/app/home/home-prompt";
+import { DashboardPanels } from "@/components/app/home/dashboard-panels";
 import { MoreWays, type MoreWay } from "@/components/app/home/more-ways";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/components/marketing/illustrations/feature-scenes";
 import { features } from "@/config/nav";
 import { routes } from "@/config/site";
+import { getDashboard } from "@/server/queries/dashboard";
 import { getJurisdictionLabel } from "@/server/queries/jurisdictions";
 import { requireProfile, type CurrentProfile } from "@/server/queries/profile";
 
@@ -88,7 +90,7 @@ function homeCopy(profile: CurrentProfile) {
 
 async function DashboardContent() {
   const profile = await requireProfile();
-  const jurisdictionLabel = await getJurisdictionLabel(profile.defaultJurisdictionId);
+  const [jurisdictionLabel, data] = await Promise.all([getJurisdictionLabel(profile.defaultJurisdictionId), getDashboard(profile)]);
   const firstName = profile.fullName?.trim().split(/\s+/)[0] ?? null;
   const copy = homeCopy(profile);
 
@@ -103,6 +105,7 @@ async function DashboardContent() {
         soon={copy.soon}
         jurisdictionLabel={jurisdictionLabel}
       />
+      <DashboardPanels data={data} />
       <MoreWays heading={copy.heading} items={copy.ways} />
     </>
   );

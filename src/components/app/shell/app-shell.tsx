@@ -7,14 +7,16 @@ import { getInitials } from "@/lib/initials";
 import { roleShortLabels } from "@/lib/roles";
 import { getJurisdictionLabel } from "@/server/queries/jurisdictions";
 import { requireProfile } from "@/server/queries/profile";
+import { getNotificationFeed } from "@/server/queries/notifications";
 import { getShellSummary } from "@/server/queries/shell";
 
 /** Sidebar + top bar. Reads the session, so render it inside <Suspense>. */
 export async function AppShell() {
   const profile = await requireProfile();
-  const [jurisdictionLabel, summary] = await Promise.all([
+  const [jurisdictionLabel, summary, feed] = await Promise.all([
     getJurisdictionLabel(profile.defaultJurisdictionId),
     getShellSummary(profile),
+    getNotificationFeed(),
   ]);
   const name = profile.fullName?.trim() || profile.email;
 
@@ -24,7 +26,7 @@ export async function AppShell() {
     summary,
     primaryAction: getPrimaryAction(profile.role),
     jurisdictionLabel,
-    unreadCount: 0,
+    notifications: { userId: profile.id, ...feed },
     isAdmin: profile.role === "platform_admin",
   };
 

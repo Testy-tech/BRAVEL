@@ -103,7 +103,7 @@ function PrimaryAction({ action, className, compact = false }: { action: ShellPr
 }
 
 /** Full-screen menu for small screens. Traps focus, closes on Escape and on navigation. */
-function MobileMenu({ groups, user, summary, primaryAction, jurisdictionLabel, unreadCount, onClose }: ShellProps & { onClose: () => void }) {
+function MobileMenu({ groups, user, summary, primaryAction, jurisdictionLabel, notifications, onClose }: ShellProps & { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const lenis = useLenis();
@@ -170,7 +170,7 @@ function MobileMenu({ groups, user, summary, primaryAction, jurisdictionLabel, u
           <span className="flex size-8 shrink-0 items-center justify-center bg-ink font-mono text-[0.625rem] text-paper">{user.initials}</span>
           <span className="truncate text-sm text-ink">{user.name}</span>
         </div>
-        <NotificationBell unreadCount={unreadCount} className="w-nav border-l border-ink/10" />
+        <NotificationBell feed={notifications} side="bottom" className="w-nav border-l border-ink/10" />
         <button
           type="button"
           onClick={onClose}
