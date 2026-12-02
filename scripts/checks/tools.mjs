@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { sourceParagraphs, checkSummary } from '../../src/lib/tools/summary.ts';
+import { renderTemplate, validateValues } from '../../src/lib/tools/templates.ts';
+import { draftDocument } from '../../src/lib/tools/docx.ts';
+import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+const paragraphs = sourceParagraphs('[1] The claimant applied.\n[2] The court dismissed the application.\n');
+const summary = checkSummary({ parties: 'Claimant', court: 'Not stated', date: 'Not stated', issues: [], holding: [{ text: 'Dismissed [999].', references: [2, 999] }], ratio: [], keyParagraphs: [{ text: 'Invented', references: [999] }], statutesCited: [] }, paragraphs);
+assert.deepEqual(summary.holding[0].references, [2]); assert.equal(summary.holding[0].text.includes('999'), false); assert.equal(summary.keyParagraphs.length, 0);
+assert.equal(sourceParagraphs('An unnumbered paragraph').length, 0);
+assert.equal(renderTemplate('Hello {{party}}', { party: '$& <Ada>' }), 'Hello $& <Ada>');
+assert.match(validateValues([{ key:'party', label:'Party', type:'text', required:true }], {}), /Enter/);
+const content = renderTemplate('# Sample agreement\nParty: {{party}}\nAmount: {{amount}}', { party: 'Ada & Co', amount: '₦100,000' });
+writeFileSync('/private/tmp/bravel-draft.docx', await draftDocument(content, 'Nigeria · Lagos State', 'Sample: have a lawyer review before use.'));
+const xml = execFileSync('unzip', ['-p', '/private/tmp/bravel-draft.docx', 'word/document.xml'], { encoding: 'utf8' });
+assert.match(xml, /Ada &amp; Co/); assert.match(xml, /₦100,000/); assert.match(xml, /Lagos State/); assert.match(xml, /Sample: have a lawyer review/); assert.ok(!xml.includes('{{party}}'));
+console.log('PASS: paragraph verification, missing references, field validation, replacement escaping and exported DOCX contents.');

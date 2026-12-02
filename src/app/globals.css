@@ -313,3 +313,9 @@ html.lenis body {
     transform: translateY(12px);
   }
 }
+
+@media print {
+  body:has(.draft-print) * { visibility: hidden; }
+  body:has(.draft-print) .draft-print, body:has(.draft-print) .draft-print * { visibility: visible; }
+  .draft-print { position: absolute; inset: 0; border: 0; width: 100%; }
+}

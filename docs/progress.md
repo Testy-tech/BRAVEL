@@ -329,6 +329,22 @@
   regex anonymisation. Ten live answers without advice phrasing remain blocked by Anthropic
   credit and the real corpus. Error answers are excluded from the lawyer's shared conversation.
 
+### Phase H: lawyer tools, 2026-12-02
+
+- Applied migration 0011; regenerated database types. Templates are lawyer-readable and
+  admin-managed; drafts are owner-only; only the server writes checked case summaries.
+- Templates support jurisdiction/area filters, typed fields, live preview, saved drafts,
+  authenticated Word export and printing. Admins can create/edit/publish templates.
+- Three Lagos sample worksheets are explicitly unreviewed: tenancy agreement, notice to quit,
+  demand letter. They make no invented statutory or notice-period claims.
+- Summaries accept a library judgment or text PDF (10 MB / 150 pages / 120,000 characters).
+  Uploads remain in memory; anonymisation happens before Claude; only original numbered
+  paragraphs can be cited. Unverifiable claims/references are dropped. Saving is opt-in.
+- Checks: Phase H RLS 13/13; browser template → save → Word export and upload validation pass;
+  DOCX XML content and paragraph-reference checks pass. Lint, typecheck and build pass.
+- Live summary quality remains unverified until Anthropic credit is added. Unnumbered/scanned
+  judgments are rejected rather than assigned invented paragraph references.
+
 ## Later
 
 

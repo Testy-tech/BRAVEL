@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     .filter(Boolean),
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["pdf-parse"],
+  experimental: { serverActions: { bodySizeLimit: "11mb" } },
   turbopack: {
     rules: {
       "*.css": {

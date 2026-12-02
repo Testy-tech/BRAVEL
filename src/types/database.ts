@@ -117,6 +117,62 @@ export type Database = {
           },
         ]
       }
+      case_summaries: {
+        Row: {
+          created_at: string
+          document_id: string | null
+          id: string
+          jurisdiction_id: string
+          source_note: string
+          summary: NonNullable<Json>
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id?: string | null
+          id?: string
+          jurisdiction_id: string
+          source_note: string
+          summary: NonNullable<Json>
+          title: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string | null
+          id?: string
+          jurisdiction_id?: string
+          source_note?: string
+          summary?: NonNullable<Json>
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_summaries_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "legal_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_summaries_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_summaries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           chat_id: string
@@ -317,6 +373,62 @@ export type Database = {
             columns: ["request_id"]
             isOneToOne: false
             referencedRelation: "matter_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drafts: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          jurisdiction_id: string
+          template_id: string
+          updated_at: string
+          user_id: string
+          values: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          jurisdiction_id: string
+          template_id: string
+          updated_at?: string
+          user_id?: string
+          values: NonNullable<Json>
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          jurisdiction_id?: string
+          template_id?: string
+          updated_at?: string
+          user_id?: string
+          values?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drafts_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drafts_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drafts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1057,6 +1169,64 @@ export type Database = {
             columns: ["request_id"]
             isOneToOne: false
             referencedRelation: "matter_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      templates: {
+        Row: {
+          body: string
+          created_at: string
+          description: string
+          fields: NonNullable<Json>
+          id: string
+          is_active: boolean
+          jurisdiction_id: string
+          practice_area_id: string
+          slug: string
+          source_note: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          description?: string
+          fields?: NonNullable<Json>
+          id?: string
+          is_active?: boolean
+          jurisdiction_id: string
+          practice_area_id: string
+          slug: string
+          source_note: string
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          description?: string
+          fields?: NonNullable<Json>
+          id?: string
+          is_active?: boolean
+          jurisdiction_id?: string
+          practice_area_id?: string
+          slug?: string
+          source_note?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "templates_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "templates_practice_area_id_fkey"
+            columns: ["practice_area_id"]
+            isOneToOne: false
+            referencedRelation: "practice_areas"
             referencedColumns: ["id"]
           },
         ]

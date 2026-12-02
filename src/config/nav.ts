@@ -40,8 +40,8 @@ export const features = {
   messaging: true,
   research: true,
   ask: true,
-  templates: false,
-  summarise: false,
+  templates: true,
+  summarise: true,
   reports: false,
 } as const;
 
