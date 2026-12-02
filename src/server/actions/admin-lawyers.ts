@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 
 import { actionError, actionSuccess, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ export async function setLawyerVerification(input: unknown): Promise<ActionResul
   });
   if (error) return actionError(error.message || "Could not update verification.");
 
-  await notifyVerificationResult(lawyerId, status, reason ?? null);
+  after(() => notifyVerificationResult(lawyerId, status, reason ?? null));
   refresh();
   const done = { verified: "Lawyer verified.", rejected: "Sent back for changes.", suspended: "Lawyer suspended." } as const;
   return actionSuccess(done[status]);

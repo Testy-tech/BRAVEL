@@ -127,3 +127,24 @@ export async function seedLawyer({ name, jurisdictions = ["NG-LA"], areas = ["te
   if (data.verification_status !== status) throw new Error(`seedLawyer: wanted ${status}, got ${data.verification_status}`);
   return user;
 }
+
+/** Client sends a request to the lawyer, the lawyer accepts, the client confirms. Returns ids. */
+export async function connectPair(client, lawyer, { summary = "A tenancy matter about a quit notice and unpaid repairs." } = {}) {
+  const { data: requestId, error } = await client.client.rpc("create_matter_request", {
+    p_jurisdiction_id: await jurisdictionId("NG-LA"),
+    p_practice_area_id: await practiceAreaId("tenancy"),
+    p_summary: summary,
+    p_urgency: "normal",
+    p_budget_range: "",
+    p_lawyer_ids: [lawyer.id],
+    p_wording_version: "summary-check",
+  });
+  if (error) throw error;
+  const { data: inbox } = await lawyer.client.rpc("lawyer_request_inbox");
+  const recipientId = inbox.find((r) => r.request_id === requestId).recipient_id;
+  const accepted = await lawyer.client.rpc("respond_to_request", { p_recipient_id: recipientId, p_accept: true });
+  if (accepted.error) throw accepted.error;
+  const { data: connectionId, error: e2 } = await client.client.rpc("confirm_connection", { p_recipient_id: recipientId, p_wording_version: "contact-check" });
+  if (e2) throw e2;
+  return { requestId, recipientId, connectionId };
+}

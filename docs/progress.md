@@ -258,6 +258,26 @@
 - Notification hooks (`notifyRequestSent`, `notifyRequestAnswered`,
   `notifyConnectionConfirmed`) are stubs until Phase E.
 
+### Phase E (part 1): messaging, notifications and email, 2026-12-02
+
+- Migration `0006_messaging.sql`: `messages` (parties only; lawyers lose read access when the
+  client withdraws contact consent; sending needs an active connection), private
+  `message-attachments` bucket under `{connection_id}/`, `notifications` written only by
+  triggers (new request, accepted/declined, expired, connection confirmed, new message collapsed
+  per connection, verification decisions), `notification_preferences`, server-only `email_log`.
+  `messages` and `notifications` are in the realtime publication.
+- Email: `src/lib/email/send.ts` (Resend HTTP API, never throws), brand templates in
+  `src/lib/email/templates/`, `src/server/email.ts` (preferences, send-once, hourly throttle for
+  messages, logging). Emails run after the response via `after()`. Without `RESEND_API_KEY` and
+  `EMAIL_FROM` they are logged as "skipped".
+- `/api/cron/daily` (needs `CRON_SECRET`): expiry emails and 30-day verification warnings. To be
+  scheduled in Phase J.
+- `/connections/[id]` now has a live chat thread (Realtime, optimistic send, read receipts,
+  attachments through 60-second signed links).
+- Checks: `scripts/checks/phase-e.mjs` (29 checks).
+- Still to do in Phase E: bell with live unread count and list, role dashboards with stats,
+  notification preferences in Settings, two-browser realtime test.
+
 ## Later
 
 - Reranking (out of scope for step 02). Consider `hnsw.iterative_scan` once the library is large

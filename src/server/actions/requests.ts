@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 
 import { actionError, actionSuccess, type ActionResult } from "@/lib/action-result";
 import { consentWording } from "@/lib/consent";
@@ -65,7 +66,7 @@ export async function submitRequest(input: unknown): Promise<SubmitResult> {
   });
   if (error || !data) return { status: "error", message: rpcErrorMessage(error, "We could not send your request. Please try again.") };
 
-  await notifyRequestSent(data, lawyerIds);
+  after(() => notifyRequestSent(data, lawyerIds));
   return { status: "success", requestId: data };
 }
 
@@ -80,7 +81,7 @@ export async function sendToMoreLawyers(input: unknown): Promise<ActionResult> {
     p_wording_version: consentWording.summary.version,
   });
   if (error) return actionError(rpcErrorMessage(error, "We could not send your request. Please try again."));
-  await notifyRequestSent(parsed.data.requestId, parsed.data.lawyerIds);
+  after(() => notifyRequestSent(parsed.data.requestId, parsed.data.lawyerIds));
   refresh();
   return actionSuccess("Sent. We'll let you know when they reply.");
 }
@@ -97,7 +98,7 @@ export async function confirmConnection(input: unknown): Promise<ConnectResult> 
     p_wording_version: consentWording.contactDetails.version,
   });
   if (error || !data) return { status: "error", message: rpcErrorMessage(error, "We could not connect you. Please try again.") };
-  await notifyConnectionConfirmed(data);
+  after(() => notifyConnectionConfirmed(data));
   return { status: "success", connectionId: data };
 }
 
@@ -134,7 +135,7 @@ export async function respondToRequest(input: unknown): Promise<ActionResult> {
     p_reason: parsed.data.reason || undefined,
   });
   if (error) return actionError(rpcErrorMessage(error, "We could not save your answer. Please try again."));
-  await notifyRequestAnswered(parsed.data.recipientId, parsed.data.accept);
+  after(() => notifyRequestAnswered(parsed.data.recipientId, parsed.data.accept));
   refresh();
   return actionSuccess(parsed.data.accept ? "Accepted. The client will be asked to confirm." : "Declined. Thank you for letting them know.");
 }

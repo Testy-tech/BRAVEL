@@ -61,7 +61,7 @@ export async function updateSession(request: NextRequest) {
 
   if (!user) {
     // API routes answer with JSON, not a redirect to the sign-in page.
-    if (pathname.startsWith("/api/")) {
+    if (pathname.startsWith("/api/") && isProtected) {
       return NextResponse.json({ error: "Not signed in." }, { status: 401 });
     }
     if (isProtected) {

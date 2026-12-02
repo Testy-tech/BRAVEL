@@ -35,6 +35,8 @@ export const publicRoutes = [
   "/forgot-password",
   "/update-password",
   "/auth",
+  // Called by the scheduler, not by users; the route checks CRON_SECRET itself.
+  "/api/cron",
 ] as const;
 
 /** Routes only for signed-out users (signed-in users are sent to the dashboard). */

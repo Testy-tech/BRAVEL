@@ -10,10 +10,10 @@ import { StatusTag } from "@/components/app/status-tag";
 import { LawyerAvatar } from "@/components/directory/lawyer-avatar";
 import { JurisdictionBadge } from "@/components/jurisdiction/jurisdiction-badge";
 import { Reveal } from "@/components/motion/reveal";
+import { Thread } from "@/components/messages/thread";
 import { ConfirmDialog } from "@/components/requests/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { features } from "@/config/nav";
 import { routes } from "@/config/site";
 import { formatDate } from "@/lib/format";
 import { formatJurisdictionLabel } from "@/lib/jurisdictions";
@@ -22,6 +22,7 @@ import { closeConnection, withdrawConsent } from "@/server/actions/requests";
 import { getActiveJurisdictions } from "@/server/queries/jurisdictions";
 import { getPracticeAreas } from "@/server/queries/lawyer-profile";
 import { requireProfile } from "@/server/queries/profile";
+import { getThread } from "@/server/queries/messages";
 import { getConnectionContacts, getContactConsentId, getMyConnections } from "@/server/queries/requests";
 
 export const metadata: Metadata = { title: "Connection" };
@@ -45,10 +46,13 @@ async function Connection({ params }: { params: Promise<{ id: string }> }) {
 
   const isClient = profile.role === "client";
   const active = connection.status === "active";
-  const [contacts, contactConsentId] = await Promise.all([
+  const [contacts, contactConsentId, messages] = await Promise.all([
     active ? getConnectionContacts(connection.id) : Promise.resolve(null),
     isClient && active ? getContactConsentId(connection.requestId, connection.otherPartyId) : Promise.resolve(null),
+    getThread(connection.id),
   ]);
+  // A lawyer whose client withdrew consent gets no rows back (RLS); show a notice instead.
+  const thread = isClient || active || messages.length > 0 ? messages : null;
   const name = connection.otherPartyName ?? "Client";
   const meta = connectionStatusMeta[connection.status];
 
@@ -69,24 +73,17 @@ async function Connection({ params }: { params: Promise<{ id: string }> }) {
         }
       />
 
-      <Reveal on="mount" className="grid gap-12 lg:grid-cols-[1fr_22rem]">
+      <Reveal on="mount" className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:items-start">
         <div className="flex flex-col gap-12">
-          <Section index={1} label="Matter" title="The request">
-            <p className="max-w-2xl text-[0.9375rem] leading-relaxed whitespace-pre-line text-ink/80">{connection.summary}</p>
+          <Section index={1} label="Messages" title="Talk securely" description="Messages stay inside the app. Share documents as attachments rather than by email.">
+            {thread ? (
+              <Thread connectionId={connection.id} meId={profile.id} otherName={name} initial={thread} canWrite={active && Boolean(contacts)} />
+            ) : (
+              <Notice title="The conversation isn't available.">The client withdrew consent, so the messages are no longer shared with you.</Notice>
+            )}
           </Section>
-          <Section index={2} label="Messages" title="Talk securely">
-            <Notice
-              title={features.messaging ? "Open the conversation" : "Messaging opens soon."}
-              actions={
-                features.messaging ? (
-                  <Button asChild>
-                    <Link href={`${routes.connections}/${connection.id}/messages`}>Open messages</Link>
-                  </Button>
-                ) : null
-              }
-            >
-              {features.messaging ? "Messages stay inside Ofin." : "Until then, use the contact details on this page."}
-            </Notice>
+          <Section index={2} label="Matter" title="The request">
+            <p className="max-w-2xl text-[0.9375rem] leading-relaxed whitespace-pre-line text-ink/80">{connection.summary}</p>
           </Section>
         </div>
 

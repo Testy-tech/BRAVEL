@@ -197,6 +197,45 @@ export type Database = {
           },
         ]
       }
+      email_log: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          ref_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          ref_id: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          ref_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ingestion_runs: {
         Row: {
           chunks_written: number
@@ -654,6 +693,127 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          attachment_name: string | null
+          attachment_path: string | null
+          body: string
+          connection_id: string
+          created_at: string
+          id: string
+          read_at: string | null
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          body?: string
+          connection_id: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id: string
+        }
+        Update: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          body?: string
+          connection_id?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          email_connections: boolean
+          email_messages: boolean
+          email_requests: boolean
+          email_verification: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          email_connections?: boolean
+          email_messages?: boolean
+          email_requests?: boolean
+          email_verification?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email_connections?: boolean
+          email_messages?: boolean
+          email_requests?: boolean
+          email_verification?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          read_at: string | null
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          read_at?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          read_at?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       practice_areas: {
         Row: {
           created_at: string
@@ -811,6 +971,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _notify: {
+        Args: { p_payload: Json; p_type: string; p_user_id: string }
+        Returns: undefined
+      }
       _send_to_lawyers: {
         Args: {
           p_lawyer_ids: string[]
@@ -826,6 +990,14 @@ export type Database = {
           p_status: Database["public"]["Enums"]["verification_status"]
         }
         Returns: undefined
+      }
+      can_read_connection: {
+        Args: { p_connection_id: string }
+        Returns: boolean
+      }
+      can_write_connection: {
+        Args: { p_connection_id: string }
+        Returns: boolean
       }
       close_connection: {
         Args: { p_connection_id: string }
@@ -908,6 +1080,8 @@ export type Database = {
         Args: { p_lawyer_id: string }
         Returns: string[]
       }
+      mark_messages_read: { Args: { p_connection_id: string }; Returns: number }
+      mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       mark_request_viewed: {
         Args: { p_recipient_id: string }
         Returns: undefined
