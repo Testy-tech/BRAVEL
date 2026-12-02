@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { isActivePath } from "@/components/app/shell/app-sidebar";
-import { NavIcon } from "@/components/app/shell/nav-icon";
 import { NotificationBell } from "@/components/app/shell/notification-bell";
 import type { ShellProps } from "@/components/app/shell/shell-types";
 import { SignOutIcon } from "@/components/app/app-icons";
@@ -60,6 +59,7 @@ export function AppTopBar(props: ShellProps) {
         </div>
 
         <PrimaryAction action={primaryAction} className="hidden sm:flex" />
+        <PrimaryAction action={primaryAction} compact className="my-2 mr-2 flex sm:hidden" />
 
         <button
           type="button"
@@ -77,23 +77,26 @@ export function AppTopBar(props: ShellProps) {
   );
 }
 
-function PrimaryAction({ action, className }: { action: ShellProps["primaryAction"]; className?: string }) {
+function PrimaryAction({ action, className, compact = false }: { action: ShellProps["primaryAction"]; className?: string; compact?: boolean }) {
   const cls = cn(
-    "items-center gap-2 bg-cobalt px-5 text-[0.9375rem] text-paper outline-none transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime",
-    !action.soon && "hover:bg-cobalt-deep",
+    "items-center gap-2 text-paper outline-none transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2",
+    compact
+      ? "bg-ink px-3 text-[0.8125rem] focus-visible:outline-cobalt"
+      : "bg-cobalt px-5 text-[0.9375rem] focus-visible:outline-lime",
+    !action.soon && (compact ? "hover:bg-ink/85" : "hover:bg-cobalt-deep"),
     className,
   );
   if (action.soon) {
     return (
       <span aria-disabled="true" title={`${action.label} (coming soon)`} className={cn(cls, "cursor-not-allowed opacity-80")}>
-        <PlusIcon className="size-4" />
+        {compact ? null : <PlusIcon className="size-4" />}
         {action.label}
       </span>
     );
   }
   return (
     <Link href={action.href} className={cls}>
-      <PlusIcon className="size-4" />
+      {compact ? null : <PlusIcon className="size-4" />}
       {action.label}
     </Link>
   );
@@ -158,47 +161,53 @@ function MobileMenu({ groups, user, summary, primaryAction, jurisdictionLabel, u
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
-      className="fixed inset-x-0 top-nav bottom-0 z-30 flex flex-col overflow-y-auto bg-paper lg:hidden"
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-paper lg:hidden"
       data-lenis-prevent
     >
-      <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-4 py-3" data-menu-item>
-        <JurisdictionBadge label={jurisdictionLabel} />
-        <NotificationBell unreadCount={unreadCount} className="size-10 border border-ink/10" />
+      {/* Top row: who is signed in, close. */}
+      <div className="sticky top-0 z-10 flex h-nav shrink-0 items-stretch border-b border-ink/10 bg-paper">
+        <div className="flex min-w-0 flex-1 items-center gap-3 pl-4">
+          <span className="flex size-8 shrink-0 items-center justify-center bg-ink font-mono text-[0.625rem] text-paper">{user.initials}</span>
+          <span className="truncate text-sm text-ink">{user.name}</span>
+        </div>
+        <NotificationBell unreadCount={unreadCount} className="w-nav border-l border-ink/10" />
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex w-nav items-center justify-center border-l border-ink/10 text-ink outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt"
+        >
+          <CloseIcon className="size-5" />
+          <span className="sr-only">Close menu</span>
+        </button>
       </div>
-      <nav aria-label="Main" className="flex-1 px-4 pb-6">
+
+      {/* Big stacked links, anchored to the bottom of the screen. */}
+      <nav aria-label="Main" className="flex flex-1 flex-col justify-end px-4 pt-10 pb-8">
         {groups.map((group, gi) => (
-          <div key={group.label ?? gi} className="mt-5">
+          <div key={group.label ?? gi} className={cn(gi > 0 && "mt-7")}>
             {group.label ? (
-              <p data-menu-item className="eyebrow mb-2">
+              <p data-menu-item className="mb-2 inline-flex border border-ink/20 px-1.5 py-0.5 font-mono text-[0.625rem] tracking-[0.12em] text-ink/60 uppercase">
                 {group.label}
               </p>
             ) : null}
-            <ul className="border-t border-ink/10">
+            <ul>
               {group.items.map((item) => {
                 const active = isActivePath(pathname, item.href);
                 return (
-                  <li key={item.href} data-menu-item className="border-b border-ink/10">
+                  <li key={item.href} data-menu-item>
                     {item.soon ? (
-                      <span aria-disabled="true" className="flex items-center gap-3 py-3.5 text-2xl tracking-[-0.03em] text-ink/35">
-                        <span className="flex size-8 items-center justify-center">
-                          <NavIcon name={item.icon} className="size-5" />
-                        </span>
+                      <span aria-disabled="true" className="flex items-baseline gap-2 py-0.5 text-[2.125rem] leading-[1.12] tracking-[-0.04em] text-ink/25">
                         {item.label}
-                        <span className="ml-auto font-mono text-[0.5625rem] tracking-[0.1em]">SOON</span>
+                        <span className="font-mono text-[0.5625rem] tracking-[0.1em] text-ink/40">SOON</span>
                       </span>
                     ) : (
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "flex items-center gap-3 py-3.5 text-2xl tracking-[-0.03em] outline-none focus-visible:bg-white",
-                          active ? "text-ink" : "text-ink/75",
-                        )}
+                        className="group flex items-center gap-3 py-0.5 text-[2.125rem] leading-[1.12] tracking-[-0.04em] text-ink outline-none focus-visible:bg-white"
                       >
-                        <span className={cn("flex size-8 items-center justify-center", active && "bg-lime")}>
-                          <NavIcon name={item.icon} className="size-5" />
-                        </span>
-                        {item.label}
+                        <span className={cn(active && "bg-lime px-1 -mx-1")}>{item.label}</span>
+                        {active ? <span className="font-mono text-[0.5625rem] tracking-[0.1em] text-ink/50">YOU ARE HERE</span> : null}
                       </Link>
                     )}
                   </li>
@@ -208,34 +217,34 @@ function MobileMenu({ groups, user, summary, primaryAction, jurisdictionLabel, u
           </div>
         ))}
       </nav>
-      <div className="mt-auto border-t border-ink/10" data-menu-item>
-        <div className="flex flex-col gap-1 px-4 py-3">
-          <p className="text-sm text-ink">{summary.title}</p>
-          <p className="text-xs text-ink/60">{summary.text}</p>
+
+      <div className="border-t border-ink/10" data-menu-item>
+        <div className="flex flex-col gap-3 px-4 py-4">
+          <JurisdictionBadge label={jurisdictionLabel} className="self-start" />
+          <div className="flex flex-col gap-1">
+            <p className="text-sm text-ink">{summary.title}</p>
+            <p className="text-xs text-ink/60">{summary.text}</p>
+          </div>
         </div>
         <div className="grid grid-cols-2">
-          <PrimaryAction action={primaryAction} className="flex h-12 justify-center" />
+          <PrimaryAction action={primaryAction} className="flex h-14 justify-center" />
           {summary.cta.soon ? (
-            <span aria-disabled="true" className="flex h-12 items-center justify-center gap-2 bg-lime text-ink opacity-70">
+            <span aria-disabled="true" className="flex h-14 items-center justify-center gap-2 bg-lime text-ink opacity-70">
               {summary.cta.label}
             </span>
           ) : (
-            <Link href={summary.cta.href} className="flex h-12 items-center justify-center gap-2 bg-lime text-ink">
+            <Link href={summary.cta.href} className="flex h-14 items-center justify-center gap-2 bg-lime text-ink outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink">
               <ArrowUpRightIcon className="size-4" />
               {summary.cta.label}
             </Link>
           )}
         </div>
-        <div className="flex items-center gap-3 border-t border-ink/10 pr-4">
-          <span className="flex size-nav items-center justify-center bg-ink font-mono text-[0.6875rem] text-paper">{user.initials}</span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-sm">{user.name}</span>
-            <span className="truncate text-xs text-ink/55">{user.email}</span>
-          </span>
+        <div className="flex items-center justify-between gap-3 px-4 py-4">
+          <span className="truncate font-mono text-[0.625rem] tracking-[0.1em] text-ink/50 uppercase">{user.email}</span>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="flex items-center gap-2 text-sm text-ink/70 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt"
+            className="flex shrink-0 items-center gap-2 text-sm text-ink/70 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt"
           >
             <SignOutIcon className="size-4" />
             Sign out
