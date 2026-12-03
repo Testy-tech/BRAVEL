@@ -21,4 +21,6 @@ export const aiConfig = {
 export const aiDisclaimer = "AI-generated from the sources shown. Check them before relying on this. Not legal advice.";
 
 export const noSourcesReply =
-  "I couldn't find anything in the library for this jurisdiction that answers this. Try rephrasing, or check the sources directly.";
+  "The library does not currently have enough verified sources to answer this for the selected jurisdiction. No legal answer has been generated. Check your selected jurisdiction or consult a lawyer.";
+
+export const noAnswerDisclaimer = "No source-backed answer available. Not legal advice.";

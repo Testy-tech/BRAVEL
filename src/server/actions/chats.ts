@@ -20,12 +20,12 @@ export async function renameChat(input: unknown): Promise<ActionResult> {
 }
 
 export async function deleteChat(chatId: unknown): Promise<ActionResult> {
-  await requireProfile();
+  const profile = await requireProfile();
   const id = idSchema.safeParse(chatId);
   if (!id.success) return actionError("We could not find that chat.");
   const supabase = await createClient();
-  const { error } = await supabase.from("chats").delete().eq("id", id.data);
-  if (error) return actionError("We could not delete the chat.");
-  refresh();
+  const { data, error } = await supabase.from("chats").delete().eq("id", id.data).eq("user_id", profile.id).select("id");
+  if (error) return actionError("We could not delete the chat. Please try again.");
+  if (!data?.length) return actionError("We could not find your chat. It may already have been deleted.");
   return actionSuccess("Chat deleted.");
 }

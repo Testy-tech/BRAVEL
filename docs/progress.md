@@ -429,3 +429,17 @@ reproducible checks, deployment procedure, owner tasks and explicit unverified a
   `/research` 100/100/100. All required targets pass; protected-page SEO is intentionally noindex.
 - Final real-endpoint check: empty corpus returns `no_sources`, with one usage reservation and
   no Claude call. Export/deletion browser checks pass again after export error handling was tightened.
+
+### Research chat deletion and no-sources copy, 2026-12-03
+
+- Added a visible Delete chat button to the active research thread on desktop and mobile,
+  with confirmation, pending/error feedback and a fresh empty workspace after deletion.
+- The action validates the ID, checks the session, explicitly scopes deletion to its owner
+  and reports missing/inaccessible chats. Existing RLS and message cascades remain in force.
+- Research and Ask now describe no-source results without implying a generated legal answer
+  or suggesting that rephrasing will fill an empty corpus. Existing saved no-source replies
+  display the same corrected wording. Only cited answers show the source-based AI disclaimer.
+- Lint, typecheck and production build pass. Temporary-account browser test passes ownership
+  protection, mobile layout, cancellation, keyboard confirmation, message cascade deletion,
+  refreshed history and corrected no-sources copy. No real account chats were deleted.
+- The library still needs the approved real corpus; no law has been invented to fill that gap.

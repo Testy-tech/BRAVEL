@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 
 import { JurisdictionBadge } from "@/components/jurisdiction/jurisdiction-badge";
 import { ArrowUpIcon, PlusIcon } from "@/components/marketing/icons";
 import { AnswerText } from "@/components/research/answer-text";
 import { SourcesPanel } from "@/components/research/sources-panel";
-import { aiDisclaimer } from "@/config/ai";
+import { deleteChat } from "@/server/actions/chats";
+import { aiDisclaimer, noAnswerDisclaimer, noSourcesReply } from "@/config/ai";
 import { routes } from "@/config/site";
 import type { ChatMessageView } from "@/lib/chat";
 import { useChatStream } from "@/components/research/use-chat-stream";
@@ -47,6 +48,8 @@ export function ResearchWorkspace({
   usage,
   suggestions,
 }: ResearchWorkspaceProps) {
+  const [deleting, startDeleting] = useTransition();
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [chats, setChats] = useState(initialChats);
   const [title, setTitle] = useState(chat?.title ?? "New research");
   const [draft, setDraft] = useState("");
@@ -121,6 +124,22 @@ export function ResearchWorkspace({
     }
   }, [initialQuestion, chat, ask]);
 
+  function removeChat() {
+    if (!chatId || streaming || deleting) return;
+    if (!window.confirm(`Delete “${title}” and all its messages? This cannot be undone.`)) return;
+    setDeleteError(null);
+    startDeleting(async () => {
+      try {
+        const result = await deleteChat(chatId);
+        if (result.status === "error") { setDeleteError(result.message); return; }
+        // A fresh page clears streamed state as well as the saved conversation and chat list.
+        window.location.replace(routes.research);
+      } catch {
+        setDeleteError("We could not delete the chat. Please try again.");
+      }
+    });
+  }
+
   function cite(messageId: string, n: number) {
     setActive({ messageId, n });
     // Focus whichever copy of the source is on screen (side panel on wide screens, inline otherwise).
@@ -181,8 +200,14 @@ export function ResearchWorkspace({
       {/* Thread */}
       <section aria-label="Research thread" className="flex min-h-0 flex-col">
         <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-ink/10 px-4">
-          <h1 className="truncate text-sm text-ink">{title}</h1>
+          <h1 className="min-w-0 truncate text-sm text-ink">{title}</h1>
           <span className="flex shrink-0 items-center gap-2">
+            {chatId ? (
+              <button type="button" onClick={removeChat} disabled={Boolean(streaming) || deleting}
+                className="min-h-9 border border-ink/20 px-2 text-xs text-ink outline-none hover:bg-coral/20 focus-visible:outline-2 focus-visible:outline-cobalt disabled:opacity-50">
+                {deleting ? "Deleting…" : "Delete chat"}
+              </button>
+            ) : null}
             <JurisdictionBadge
               label={jurisdictionLabel}
               static={Boolean(chat)}
@@ -196,6 +221,7 @@ export function ResearchWorkspace({
             </Link>
           </span>
         </header>
+        {deleteError ? <p role="alert" className="border-b border-coral bg-coral/10 px-4 py-2 text-sm">{deleteError}</p> : null}
 
         <div
           ref={scroller}
@@ -257,7 +283,7 @@ export function ResearchWorkspace({
                   aria-label="Answer"
                 >
                   <AnswerText
-                    text={m.content}
+                    text={m.status === "no_sources" ? noSourcesReply : m.content}
                     messageId={m.id}
                     valid={new Set(m.citations.map((c) => c.n))}
                     activeN={active?.messageId === m.id ? active.n : null}
@@ -273,7 +299,7 @@ export function ResearchWorkspace({
                     </div>
                   ) : null}
                   <p className="font-mono text-[0.625rem] tracking-[0.06em] text-ink/50 uppercase">
-                    {aiDisclaimer}
+                    {m.status === "ok" && m.citations.length > 0 ? aiDisclaimer : noAnswerDisclaimer}
                   </p>
                 </article>
               ),

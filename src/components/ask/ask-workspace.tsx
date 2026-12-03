@@ -8,7 +8,7 @@ import { SourceCredit } from "@/components/legal/source-credit";
 import { ArrowRightIcon, ArrowUpIcon } from "@/components/marketing/icons";
 import { AnswerText } from "@/components/research/answer-text";
 import { useChatStream, type StreamedMessage } from "@/components/research/use-chat-stream";
-import { aiDisclaimer } from "@/config/ai";
+import { aiDisclaimer, noAnswerDisclaimer, noSourcesReply } from "@/config/ai";
 import { guessPracticeArea } from "@/lib/ai/practice-area-guess";
 import { routes } from "@/config/site";
 import type { ChatMessageView } from "@/lib/chat";
@@ -233,7 +233,7 @@ function Answer({ message, active, onCite, chatId, jurisdictionId }: AnswerProps
   return (
     <article aria-label="Answer" className="msg-in flex flex-col gap-6">
       <div className="text-lg [&_p]:text-lg [&_li]:text-lg">
-        <AnswerText text={message.content} messageId={message.id} valid={new Set(message.citations.map((c) => c.n))} activeN={activeN} onCite={(n) => onCite(message.id, n)} />
+        <AnswerText text={message.status === "no_sources" ? noSourcesReply : message.content} messageId={message.id} valid={new Set(message.citations.map((c) => c.n))} activeN={activeN} onCite={(n) => onCite(message.id, n)} />
       </div>
 
       {message.citations.length > 0 ? (
@@ -263,7 +263,7 @@ function Answer({ message, active, onCite, chatId, jurisdictionId }: AnswerProps
       ) : null}
 
       <div className="flex flex-col gap-4 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-mono text-[0.625rem] tracking-[0.06em] text-ink/50 uppercase">{aiDisclaimer}</p>
+        <p className="font-mono text-[0.625rem] tracking-[0.06em] text-ink/50 uppercase">{message.status === "ok" && message.citations.length > 0 ? aiDisclaimer : noAnswerDisclaimer}</p>
         <Link
           href={handoffHref(chatId, jurisdictionId, message.practiceArea ?? guessPracticeArea(message.content))}
           className="inline-flex h-11 shrink-0 items-center justify-center gap-2 bg-ink px-5 text-sm text-paper outline-none transition-colors hover:bg-cobalt focus-visible:bg-cobalt max-sm:w-full"

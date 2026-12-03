@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { admin, seedLawyer, jurisdictionId, cleanup } from './lib.mjs';
+let browser;
+try {
+ const owner=await seedLawyer({name:'Chat Deletion Test'});
+ const other=await seedLawyer({name:'Other Chat Owner'});
+ const jurisdiction=await jurisdictionId('NG-LA');
+ const chat=await owner.client.from('chats').insert({mode:'research',jurisdiction_id:jurisdiction,title:'Recovery of premises procedure'}).select('id').single();assert.ifError(chat.error);
+ const inserted=await admin.from('chat_messages').insert({chat_id:chat.data.id,role:'assistant',status:'no_sources',content:'Old no-sources reply'});assert.ifError(inserted.error);
+ const denied=await other.client.from('chats').delete().eq('id',chat.data.id).select('id');assert.ifError(denied.error);assert.equal(denied.data.length,0);
+ await admin.auth.admin.updateUserById(owner.id,{password:'Temporary-test-12345!'});
+ browser=await chromium.launch({executablePath:'/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'});
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ await page.goto('http://localhost:3100/sign-in');await page.fill('#email',owner.email);await page.fill('#password','Temporary-test-12345!');await page.locator('#password').press('Enter');await page.waitForURL(/dashboard/);
+ await page.goto(`http://localhost:3100/research/${chat.data.id}`);
+ await page.getByText(/No legal answer has been generated/).waitFor();
+ assert.equal(await page.getByText(/AI-generated from the sources shown/).count(),0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const button=page.getByRole('button',{name:'Delete chat',exact:true});await button.waitFor();
+ page.once('dialog',dialog=>dialog.dismiss());await button.click();
+ assert.equal((await admin.from('chats').select('id').eq('id',chat.data.id)).data.length,1);
+ page.once('dialog',dialog=>dialog.accept());await button.focus();await page.keyboard.press('Enter');
+ await page.waitForURL('http://localhost:3100/research');await page.getByRole('heading',{name:'New research',exact:true}).waitFor();
+ assert.equal((await admin.from('chats').select('id').eq('id',chat.data.id)).data.length,0);
+ assert.equal((await admin.from('chat_messages').select('id').eq('chat_id',chat.data.id)).data.length,0);
+ await page.setViewportSize({width:1280,height:800});
+ assert.equal(await page.getByRole('navigation',{name:'Research chats'}).getByText('Recovery of premises procedure',{exact:true}).count(),0);
+ console.log('PASS: another user cannot delete; mobile button, cancel, keyboard confirmation, cascade deletion, cleared history and truthful no-sources copy.');
+} finally {await browser?.close();await cleanup();}
