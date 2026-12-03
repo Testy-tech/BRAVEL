@@ -7,6 +7,7 @@ try {
  const other=await seedLawyer({name:'Other Chat Owner'});
  const jurisdiction=await jurisdictionId('NG-LA');
  const chat=await owner.client.from('chats').insert({mode:'research',jurisdiction_id:jurisdiction,title:'Recovery of premises procedure'}).select('id').single();assert.ifError(chat.error);
+ const inactive=await owner.client.from('chats').insert({mode:'research',jurisdiction_id:jurisdiction,title:'Inactive research fixture'}).select('id').single();assert.ifError(inactive.error);
  const inserted=await admin.from('chat_messages').insert({chat_id:chat.data.id,role:'assistant',status:'no_sources',content:'Old no-sources reply'});assert.ifError(inserted.error);
  const denied=await other.client.from('chats').delete().eq('id',chat.data.id).select('id');assert.ifError(denied.error);assert.equal(denied.data.length,0);
  await admin.auth.admin.updateUserById(owner.id,{password:'Temporary-test-12345!'});
@@ -17,6 +18,13 @@ try {
  await page.getByText(/No legal answer has been generated/).waitFor();
  assert.equal(await page.getByText(/AI-generated from the sources shown/).count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.setViewportSize({width:1440,height:900});
+ const rowDelete=page.getByRole('button',{name:'Delete chat: Inactive research fixture',exact:true});
+ await rowDelete.waitFor();assert.equal(await rowDelete.locator('svg').count(),1);
+ page.once('dialog',dialog=>dialog.accept());await rowDelete.click();await rowDelete.waitFor({state:'detached'});
+ assert.ok(page.url().endsWith(chat.data.id));
+ assert.equal((await admin.from('chats').select('id').eq('id',inactive.data.id)).data.length,0);
+ await page.setViewportSize({width:390,height:844});
  const button=page.getByRole('button',{name:'Delete chat',exact:true});await button.waitFor();
  page.once('dialog',dialog=>dialog.dismiss());await button.click();
  assert.equal((await admin.from('chats').select('id').eq('id',chat.data.id)).data.length,1);
@@ -26,5 +34,5 @@ try {
  assert.equal((await admin.from('chat_messages').select('id').eq('chat_id',chat.data.id)).data.length,0);
  await page.setViewportSize({width:1280,height:800});
  assert.equal(await page.getByRole('navigation',{name:'Research chats'}).getByText('Recovery of premises procedure',{exact:true}).count(),0);
- console.log('PASS: another user cannot delete; mobile button, cancel, keyboard confirmation, cascade deletion, cleared history and truthful no-sources copy.');
+ console.log('PASS: another user cannot delete; visible history icons, inactive deletion preserves open chat, mobile button, cancel, keyboard confirmation, cascade deletion, cleared history and truthful no-sources copy.');
 } finally {await browser?.close();await cleanup();}

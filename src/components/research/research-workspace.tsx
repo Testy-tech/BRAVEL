@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { Trash2Icon } from "lucide-react";
 
 import { JurisdictionBadge } from "@/components/jurisdiction/jurisdiction-badge";
 import { ArrowUpIcon, PlusIcon } from "@/components/marketing/icons";
@@ -124,16 +125,17 @@ export function ResearchWorkspace({
     }
   }, [initialQuestion, chat, ask]);
 
-  function removeChat() {
-    if (!chatId || streaming || deleting) return;
-    if (!window.confirm(`Delete “${title}” and all its messages? This cannot be undone.`)) return;
+  function removeChat(id: string, chatTitle: string) {
+    if (streaming || deleting) return;
+    if (!window.confirm(`Delete “${chatTitle}” and all its messages? This cannot be undone.`)) return;
     setDeleteError(null);
     startDeleting(async () => {
       try {
-        const result = await deleteChat(chatId);
+        const result = await deleteChat(id);
         if (result.status === "error") { setDeleteError(result.message); return; }
         // A fresh page clears streamed state as well as the saved conversation and chat list.
-        window.location.replace(routes.research);
+        if (id === chatId) window.location.replace(routes.research);
+        else setChats((previous) => previous.filter((item) => item.id !== id));
       } catch {
         setDeleteError("We could not delete the chat. Please try again.");
       }
@@ -176,12 +178,12 @@ export function ResearchWorkspace({
             </li>
           ) : null}
           {chats.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className={cn("flex items-center", c.id === chatId && "bg-white")}>
               <Link
                 href={`${routes.research}/${c.id}`}
                 aria-current={c.id === chatId ? "page" : undefined}
                 className={cn(
-                  "block truncate px-4 py-2 text-sm outline-none focus-visible:bg-white",
+                  "min-w-0 flex-1 truncate py-2 pl-4 pr-2 text-sm outline-none focus-visible:bg-white",
                   c.id === chatId
                     ? "bg-white text-ink"
                     : "text-ink/65 hover:bg-white/60 hover:text-ink",
@@ -189,6 +191,16 @@ export function ResearchWorkspace({
               >
                 {c.title}
               </Link>
+              <button
+                type="button"
+                aria-label={`Delete chat: ${c.title}`}
+                title={`Delete chat: ${c.title}`}
+                onClick={() => removeChat(c.id, c.title)}
+                disabled={Boolean(streaming) || deleting}
+                className="mr-1 flex size-9 shrink-0 items-center justify-center text-ink/65 outline-none hover:bg-coral/20 hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt disabled:opacity-50"
+              >
+                <Trash2Icon className="size-4" aria-hidden="true" />
+              </button>
             </li>
           ))}
         </ul>
@@ -203,8 +215,9 @@ export function ResearchWorkspace({
           <h1 className="min-w-0 truncate text-sm text-ink">{title}</h1>
           <span className="flex shrink-0 items-center gap-2">
             {chatId ? (
-              <button type="button" onClick={removeChat} disabled={Boolean(streaming) || deleting}
-                className="min-h-9 border border-ink/20 px-2 text-xs text-ink outline-none hover:bg-coral/20 focus-visible:outline-2 focus-visible:outline-cobalt disabled:opacity-50">
+              <button type="button" onClick={() => removeChat(chatId, title)} disabled={Boolean(streaming) || deleting}
+                className="inline-flex min-h-9 items-center gap-1.5 border border-ink/20 px-2 text-xs text-ink outline-none hover:bg-coral/20 focus-visible:outline-2 focus-visible:outline-cobalt disabled:opacity-50">
+                <Trash2Icon className="size-4" aria-hidden="true" />
                 {deleting ? "Deleting…" : "Delete chat"}
               </button>
             ) : null}

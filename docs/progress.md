@@ -443,3 +443,12 @@ reproducible checks, deployment procedure, owner tasks and explicit unverified a
   protection, mobile layout, cancellation, keyboard confirmation, message cascade deletion,
   refreshed history and corrected no-sources copy. No real account chats were deleted.
 - The library still needs the approved real corpus; no law has been invented to fill that gap.
+
+### Research history delete icons, 2026-12-03
+
+- Added always-visible, labelled trash buttons beside every research history row and a trash
+  icon to the thread's Delete chat button. Row controls are separate from navigation links.
+- Deleting an inactive chat removes that row without closing the current thread; deleting
+  the active chat returns to new research. Both paths retain confirmation and ownership checks.
+- Lint, typecheck and production build pass. Browser checks confirm visible icons, inactive
+  deletion preserving the open chat, cancellation, active deletion and message cleanup.
