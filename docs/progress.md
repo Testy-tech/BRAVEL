@@ -452,3 +452,13 @@ reproducible checks, deployment procedure, owner tasks and explicit unverified a
   the active chat returns to new research. Both paths retain confirmation and ownership checks.
 - Lint, typecheck and production build pass. Browser checks confirm visible icons, inactive
   deletion preserving the open chat, cancellation, active deletion and message cleanup.
+
+### In-app chat deletion confirmation, 2026-12-03
+
+- Replaced the browser prompt with a styled Radix alert dialog for history-row and header
+  deletion. It names the chat, explains permanent deletion, and offers Cancel/Delete chat.
+- Cancel receives initial focus; focus stays inside the modal and returns on cancellation.
+  Escape cancels before deletion. Pending deletion disables dismissal and duplicate submission;
+  errors remain in the modal for retry.
+- Lint, typecheck and production build pass. Browser tests pass Cancel, Escape, focus
+  restoration, keyboard confirmation, active/inactive deletion and cascade cleanup.

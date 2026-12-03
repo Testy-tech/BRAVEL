@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { AlertDialog } from "radix-ui";
 import { Trash2Icon } from "lucide-react";
 
 import { JurisdictionBadge } from "@/components/jurisdiction/jurisdiction-badge";
@@ -50,6 +51,9 @@ export function ResearchWorkspace({
   suggestions,
 }: ResearchWorkspaceProps) {
   const [deleting, startDeleting] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const deleteOpener = useRef<HTMLElement | null>(null);
+  const newResearchLink = useRef<HTMLAnchorElement>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [chats, setChats] = useState(initialChats);
   const [title, setTitle] = useState(chat?.title ?? "New research");
@@ -127,7 +131,14 @@ export function ResearchWorkspace({
 
   function removeChat(id: string, chatTitle: string) {
     if (streaming || deleting) return;
-    if (!window.confirm(`Delete “${chatTitle}” and all its messages? This cannot be undone.`)) return;
+    deleteOpener.current = document.activeElement as HTMLElement | null;
+    setDeleteError(null);
+    setDeleteTarget({ id, title: chatTitle });
+  }
+
+  function confirmDelete() {
+    if (!deleteTarget || deleting) return;
+    const { id } = deleteTarget;
     setDeleteError(null);
     startDeleting(async () => {
       try {
@@ -135,7 +146,10 @@ export function ResearchWorkspace({
         if (result.status === "error") { setDeleteError(result.message); return; }
         // A fresh page clears streamed state as well as the saved conversation and chat list.
         if (id === chatId) window.location.replace(routes.research);
-        else setChats((previous) => previous.filter((item) => item.id !== id));
+        else {
+          setChats((previous) => previous.filter((item) => item.id !== id));
+          setDeleteTarget(null);
+        }
       } catch {
         setDeleteError("We could not delete the chat. Please try again.");
       }
@@ -165,6 +179,7 @@ export function ResearchWorkspace({
         className="hidden flex-col border-r border-ink/10 lg:flex"
       >
         <Link
+          ref={newResearchLink}
           href={routes.research}
           className="flex h-12 shrink-0 items-center gap-2 border-b border-ink/10 px-4 text-sm text-ink outline-none hover:bg-white focus-visible:bg-white"
         >
@@ -234,7 +249,6 @@ export function ResearchWorkspace({
             </Link>
           </span>
         </header>
-        {deleteError ? <p role="alert" className="border-b border-coral bg-coral/10 px-4 py-2 text-sm">{deleteError}</p> : null}
 
         <div
           ref={scroller}
@@ -425,6 +439,41 @@ export function ResearchWorkspace({
           )}
         </div>
       </aside>
+
+      <AlertDialog.Root open={deleteTarget !== null} onOpenChange={(open) => {
+        if (!open && !deleting) setDeleteTarget(null);
+      }}>
+        <AlertDialog.Portal>
+          <AlertDialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm" />
+          <AlertDialog.Content
+            className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 border border-ink/20 bg-paper p-6 shadow-xl outline-none sm:p-8"
+            onEscapeKeyDown={(event) => { if (deleting) event.preventDefault(); }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              const opener = deleteOpener.current;
+              if (opener?.isConnected) opener.focus();
+              else newResearchLink.current?.focus();
+            }}
+          >
+            <p className="eyebrow mb-4">Research history</p>
+            <AlertDialog.Title className="text-2xl tracking-tight text-ink">Delete this chat?</AlertDialog.Title>
+            <AlertDialog.Description className="mt-3 text-sm leading-relaxed text-ink/75">
+              “{deleteTarget?.title}” and all its messages will be permanently deleted. This cannot be undone.
+            </AlertDialog.Description>
+            {deleteError ? <p role="alert" className="mt-4 border-l-2 border-coral pl-3 text-sm text-ink">{deleteError}</p> : null}
+            <div className="mt-6 flex justify-end gap-3">
+              <AlertDialog.Cancel disabled={deleting} className="min-h-11 border border-ink/20 px-5 text-sm text-ink outline-none hover:bg-white focus-visible:outline-2 focus-visible:outline-cobalt disabled:opacity-50">
+                Cancel
+              </AlertDialog.Cancel>
+              <button type="button" onClick={confirmDelete} disabled={deleting}
+                className="inline-flex min-h-11 items-center gap-2 bg-ink px-5 text-sm text-paper outline-none hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:opacity-50">
+                <Trash2Icon className="size-4" aria-hidden="true" />
+                {deleting ? "Deleting…" : "Delete chat"}
+              </button>
+            </div>
+          </AlertDialog.Content>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
     </div>
   );
 }
