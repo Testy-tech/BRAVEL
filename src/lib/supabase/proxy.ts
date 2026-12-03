@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { takeRateLimit } from "@/lib/rate-limit";
 import type { Database } from "@/types/database";
 import { adminRoutes, guestOnlyRoutes, publicRoutes, roleRoutes, routes } from "@/config/site";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
@@ -72,6 +73,10 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
+  if (pathname.startsWith("/api/") && isProtected && !(await takeRateLimit("api", user.id, 60, 60))) {
+    return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429, headers: { "Retry-After": "60" } });
+  }
+
   if (matches(pathname, guestOnlyRoutes)) {
     return redirectTo(new URL(routes.dashboard, request.url));
   }
@@ -79,10 +84,14 @@ export async function updateSession(request: NextRequest) {
   if (isProtected && !matches(pathname, [routes.onboarding])) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("onboarding_completed, role")
+      .select("onboarding_completed, role, is_blocked")
       .eq("id", user.id)
       .maybeSingle();
 
+    if (profile?.is_blocked && !matches(pathname, [routes.settings, "/api/account/export"])) {
+      if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Account restricted." }, { status: 403 });
+      return redirectTo(new URL(routes.settings, request.url));
+    }
     if (!profile?.onboarding_completed) {
       return redirectTo(new URL(routes.onboarding, request.url));
     }

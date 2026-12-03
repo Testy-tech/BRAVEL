@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { routes } from "@/config/site";
 import { actionError, actionSuccess, type ActionResult } from "@/lib/action-result";
+import { takeRateLimit } from "@/lib/rate-limit";
 import { getSafeRedirectPath } from "@/lib/redirect";
 import { getSiteUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -52,6 +53,7 @@ export async function signUp(input: SignUpInput): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return actionError("Please check the form and try again.");
 
+  if (!(await takeRateLimit("signup", parsed.data.email, 5, 3600))) return actionError("Too many attempts. Please try again later.");
   const { email, password, fullName, role } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
@@ -70,6 +72,7 @@ export async function signUp(input: SignUpInput): Promise<ActionResult> {
 export async function signIn(input: SignInInput): Promise<ActionResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) return actionError("Enter your email and password.");
+  if (!(await takeRateLimit("signin", parsed.data.email, 10, 900))) return actionError("Too many attempts. Please wait fifteen minutes and try again.");
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -84,6 +87,7 @@ export async function signIn(input: SignInInput): Promise<ActionResult> {
 export async function requestPasswordReset(input: ForgotPasswordInput): Promise<ActionResult> {
   const parsed = forgotPasswordSchema.safeParse(input);
   if (!parsed.success) return actionError("Enter a valid email address.");
+  if (!(await takeRateLimit("password-reset", parsed.data.email, 3, 3600))) return actionError("Too many attempts. Please try again later.");
 
   const supabase = await createClient();
   const next = encodeURIComponent(routes.updatePassword);

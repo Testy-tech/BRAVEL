@@ -388,3 +388,44 @@
 - A 404 on a protected path shows only after sign-in (signed-out users are sent to `/sign-in`
   first). This is expected with default-deny.
 - Turbopack can serve a stale `globals.css` after edits. Restart the dev server or delete `.next`.
+
+
+## Final launch-plan handover: Phase J
+
+Implementation is complete locally through Phase J; **public launch is not complete**.
+Nothing has been pushed or deployed. See [launch-readiness.md](launch-readiness.md) for the
+reproducible checks, deployment procedure, owner tasks and explicit unverified acceptance items.
+
+- Applied migrations 0014–0015 and regenerated types: shared atomic rate limits, AI quota
+  reservations, expiry cleanup/indexes, and private implementations behind invoker RPC wrappers.
+  All SQL security/performance advisor warnings resolved. Auth leaked-password protection
+  remains disabled and requires an owner setting/qualifying plan.
+- Enforced CSP, framing/content-type/referrer/permissions headers and production HSTS. Browser
+  Zod validation uses interpreter mode without eval. No configured server secrets in client JS.
+- Auth limits: application sign-in 10/15 minutes, sign-up 5/hour, reset 3/hour; protected APIs
+  60/minute per user. Remote Auth inspection: sign-in/sign-up and token verification 30/5 minutes
+  per IP, refresh 150/5 minutes, resend interval 60 seconds; aggregate email-send quota unverified.
+  Remote password minimum remains 6 (app requires 8); owner must align it and enable leaked checks.
+- Removed both fictional sample law documents. The real corpus is still empty; owner account
+  untouched. Added Netlify Node 22 configuration and daily/monthly secret-authenticated jobs.
+- Improved landing/directory/research contrast, mobile reflow and motion preferences. Heavy motion
+  runs only on larger screens with no reduced-motion preference; mobile content remains visible.
+- Checks: 161/161 DB cases after the final migration; lint, typecheck, production build, AI
+  guardrails, DOCX and paragraph-reference checks pass. Launch smoke passes public metadata,
+  access controls, keyboard interactions, mobile/reduced-motion layout, zoom-reflow approximation
+  and enforced CSP with zero observed violations. Dependency audit: zero high/critical, two
+  moderate transitive standardwebhooks/ed25519 findings remain after available audit fixes.
+- All planned nav features are enabled; nothing remains behind SOON. They are available locally,
+  not on a newly deployed public site. Privacy/terms and the three sample templates need legal review.
+- Still open: Nigerian professional-conduct/business-model review; NDPA/GDPR policy review;
+  approved real corpus and Anthropic credit/live quality checks; Resend/domain/SMTP and actual
+  confirmation/reset emails; font licences; first chosen platform admin; domain/DNS/Netlify
+  environment and production smoke; full keyboard/VoiceOver and actual 200% browser zoom pass.
+- Known limits: regex misses uncued names (Adebayo/Bisi), no real corpus coverage, unreviewed
+  sample worksheets, and summaries require text with original numbered paragraphs.
+
+- Final mobile Lighthouse (performance/accessibility/best practices/public SEO): `/` 90/96/100/100,
+  `/sign-in` 100/100/100/100, `/dashboard` 99/100/100, `/lawyers` 100/98/100,
+  `/research` 100/100/100. All required targets pass; protected-page SEO is intentionally noindex.
+- Final real-endpoint check: empty corpus returns `no_sources`, with one usage reservation and
+  no Claude call. Export/deletion browser checks pass again after export error handling was tightened.

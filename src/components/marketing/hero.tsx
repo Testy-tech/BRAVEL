@@ -359,13 +359,13 @@ function PromptBox() {
             aria-describedby={noteId}
             rows={3}
             data-lenis-prevent
-            className="w-full flex-1 resize-none bg-transparent px-4 pt-4 text-base text-ink outline-none placeholder:text-ink/45 focus-visible:ring-0"
+            className="w-full flex-1 resize-none bg-transparent px-4 pt-4 text-base text-ink outline-none placeholder:text-ink/65 focus-visible:ring-0"
           />
           <div className="flex items-center justify-between px-3 pb-3">
-            <span className="inline-flex size-6 items-center justify-center text-ink/50" aria-hidden="true">
+            <span className="inline-flex size-6 items-center justify-center text-ink/65" aria-hidden="true">
               <PlusIcon className="size-4" />
             </span>
-            <span className="font-mono text-[0.6875rem] text-ink/45">
+            <span className="font-mono text-[0.6875rem] text-ink/65">
               {role === "client" ? "Nigeria · Lagos State" : "Statutes + judgments"}
             </span>
           </div>
@@ -406,7 +406,7 @@ function PromptBox() {
           </button>
         ))}
       </div>
-      <p id={noteId} className="mt-4 font-mono text-[0.625rem] leading-relaxed tracking-[0.08em] text-ink/55">
+      <p id={noteId} className="mt-4 font-mono text-[0.625rem] leading-relaxed tracking-[0.08em] text-ink/65">
         General legal information, not legal advice. Every answer shows its sources.
       </p>
     </form>

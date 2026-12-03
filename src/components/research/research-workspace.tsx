@@ -284,7 +284,7 @@ export function ResearchWorkspace({
                 className="flex flex-col gap-3"
                 aria-label="Answer in progress"
               >
-                <p className="flex items-center gap-2 font-mono text-[0.625rem] tracking-[0.1em] text-ink/55 uppercase">
+                <p className="flex items-center gap-2 font-mono text-[0.625rem] tracking-[0.1em] text-ink/65 uppercase">
                   <span
                     className="size-1.5 animate-pulse bg-cobalt"
                     aria-hidden="true"
@@ -342,9 +342,9 @@ export function ResearchWorkspace({
                   ? "You've reached today's limit. It resets at midnight UTC."
                   : "Ask a follow-up or a new question…"
               }
-              className="min-h-[4.5rem] resize-none bg-transparent px-4 pt-3 text-[0.9375rem] text-ink outline-none placeholder:text-ink/45 focus-visible:bg-white/60"
+              className="min-h-[4.5rem] resize-none bg-transparent px-4 pt-3 text-[0.9375rem] text-ink outline-none placeholder:text-ink/65 focus-visible:bg-white/60"
             />
-            <p className="px-4 pb-2 font-mono text-[0.5625rem] tracking-[0.08em] text-ink/45 uppercase">
+            <p className="px-4 pb-2 font-mono text-[0.5625rem] tracking-[0.08em] text-ink/65 uppercase">
               Enter to send · Shift+Enter for a new line
             </p>
           </div>

@@ -28,9 +28,9 @@ export async function POST(request: Request): Promise<Response> {
   } = await supabase.auth.getUser();
   if (!user) return json(401, "Please sign in again.");
 
-  const { data: profile } = await supabase.from("profiles").select("id, role, full_name").eq("id", user.id).single();
+  const { data: profile } = await supabase.from("profiles").select("id, role, full_name, is_blocked").eq("id", user.id).single();
   const mode = profile ? modeForRole(profile.role) : null;
-  if (!profile || !mode) return json(403, "This feature isn't available for your account.");
+  if (!profile || profile.is_blocked || !mode) return json(403, "This feature isn't available for your account.");
 
   const { data: used } = await supabase.rpc("chat_usage_today");
   if ((used ?? 0) >= aiConfig.dailyLimit[mode]) {
@@ -73,6 +73,10 @@ export async function POST(request: Request): Promise<Response> {
     created = true;
   }
 
+  const reservation = await createAdminClient().rpc("reserve_ai_turn", { p_user: user.id, p_kind: mode, p_limit: aiConfig.dailyLimit[mode] });
+  if (reservation.error) return json(503, "Could not check usage. Please try again later.");
+  if (!reservation.data) return json(429, "You have reached today's question limit.");
+
   // History before this question, then the question itself (server-written).
   const admin = createAdminClient();
   const { data: earlier } = await supabase
@@ -113,6 +117,7 @@ export async function POST(request: Request): Promise<Response> {
         if (created) emit({ type: "chat", chatId: finalChatId, title });
         if (removed > 0) emit({ type: "anonymised", count: removed });
         await runChatTurn({
+          usageId: reservation.data,
           chatId: finalChatId,
           userId: profile.id,
           mode,

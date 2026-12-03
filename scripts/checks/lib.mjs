@@ -48,7 +48,12 @@ export async function makeUser(role, name = `Check ${role}`) {
 }
 
 export async function cleanup() {
-  for (const id of created) await admin.auth.admin.deleteUser(id);
+  for (const id of created) {
+    // These IDs were created by this process. Remove their connection markers too.
+    await admin.from("connections").delete().or(`client_id.eq.${id},lawyer_id.eq.${id}`);
+    const result = await admin.auth.admin.deleteUser(id);
+    if (result.error && result.error.status !== 404) console.error("Temporary user cleanup failed.");
+  }
 }
 
 let passed = 0;

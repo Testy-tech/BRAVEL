@@ -82,10 +82,10 @@ export function FeaturesPinned() {
                     aria-current={i === active ? "true" : undefined}
                     className={cn(
                       "rounded-sm text-left text-[clamp(1.5rem,2.3vw,2.4rem)] leading-[1.12] tracking-[-0.035em] outline-none transition-colors duration-500 focus-visible:ring-3 focus-visible:ring-cobalt/40",
-                      i === active ? "text-ink" : "text-ink/20 hover:text-ink/50",
+                      i === active ? "text-ink" : "text-ink/20 hover:text-ink/65",
                     )}
                   >
-                    <span className="mr-3 inline-block w-7 align-top font-mono text-[0.6875rem] tracking-normal text-ink/40">
+                    <span className="mr-3 inline-block w-7 align-top font-mono text-[0.6875rem] tracking-normal text-ink/65">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {f.title}
@@ -94,7 +94,7 @@ export function FeaturesPinned() {
               ))}
             </ol>
             <div data-feature-copy className="max-w-sm pb-2">
-              <p className="mb-2 font-mono text-[0.6875rem] tracking-[0.12em] text-ink/55 uppercase">{current.audience}</p>
+              <p className="mb-2 font-mono text-[0.6875rem] tracking-[0.12em] text-ink/65 uppercase">{current.audience}</p>
               <p className="text-lg leading-snug text-ink/85">{current.description}</p>
             </div>
           </div>
@@ -145,7 +145,7 @@ export function FeaturesPinned() {
               <div className="aspect-[4/3] overflow-hidden">
                 <Scene className="size-full" />
               </div>
-              <p className="mt-4 font-mono text-[0.6875rem] tracking-[0.12em] text-ink/55 uppercase">{audience}</p>
+              <p className="mt-4 font-mono text-[0.6875rem] tracking-[0.12em] text-ink/65 uppercase">{audience}</p>
               <h3 className="mt-1 text-2xl tracking-[-0.03em] text-ink">{title}</h3>
               <p className="mt-2 text-ink/80">{description}</p>
             </li>

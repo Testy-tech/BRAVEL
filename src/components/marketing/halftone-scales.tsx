@@ -299,7 +299,7 @@ export function HalftoneScales() {
               </output>
             </div>
           ))}
-          <p className="mt-2 max-w-[16rem] text-xs leading-relaxed text-ink/55">
+          <p className="mt-2 max-w-[16rem] text-xs leading-relaxed text-ink/65">
             Both sides, weighed fairly. Move the sliders, or run your pointer through the blocks.
           </p>
         </div>

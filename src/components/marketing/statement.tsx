@@ -13,10 +13,10 @@ export function Statement() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(motionOK, () => {
-        const split = SplitText.create("[data-statement]", { type: "words", wordsClass: "will-change-[opacity]" });
+        const split = SplitText.create("[data-statement]", { type: "words", tag: "span", aria: "none", wordsClass: "will-change-[opacity]" });
         gsap.fromTo(
           split.words,
-          { opacity: 0.14 },
+          { opacity: 0.65 },
           {
             opacity: 1,
             ease: "none",

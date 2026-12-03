@@ -94,7 +94,7 @@ export function Plans() {
               {plan.featured ? <span className="bg-paper px-2 py-1 font-mono text-[0.625rem] tracking-[0.08em] text-ink">Recommended</span> : null}
             </div>
             <p className="mt-10 text-[clamp(2.25rem,3.4vw,3rem)] leading-none tracking-[-0.04em] text-ink">{plan.price}</p>
-            <p className="mt-1 font-mono text-[0.6875rem] text-ink/55">{plan.note}</p>
+            <p className="mt-1 font-mono text-[0.6875rem] text-ink/65">{plan.note}</p>
             <p className="mt-6 min-h-[4.5rem] text-sm text-ink/80">{plan.blurb}</p>
             <Link
               href={plan.cta.href}
@@ -102,7 +102,7 @@ export function Plans() {
             >
               {plan.cta.label}
             </Link>
-            <p className="eyebrow mt-6 text-ink/55">Highlights</p>
+            <p className="eyebrow mt-6 text-ink/65">Highlights</p>
             <ul className="mt-2 flex flex-col gap-1.5 text-sm text-ink/85">
               {plan.points.map((p) => (
                 <li key={p} className="flex items-center gap-2">

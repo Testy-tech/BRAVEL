@@ -134,7 +134,7 @@ export function LawyerTools() {
                   </div>
                 </div>
                 <h3 className="mt-4 flex items-baseline gap-3 text-xl tracking-[-0.03em] text-ink">
-                  <span className="font-mono text-[0.6875rem] tracking-normal text-ink/45">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-[0.6875rem] tracking-normal text-ink/65">{String(index + 1).padStart(2, "0")}</span>
                   {tool.title}
                 </h3>
               </li>

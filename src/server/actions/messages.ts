@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { after } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
@@ -39,7 +40,7 @@ export async function sendMessage(input: unknown): Promise<SendMessageResult> {
 
 export async function markThreadRead(connectionId: string): Promise<void> {
   await requireProfile();
-  if (!/^[0-9a-f-]{36}$/i.test(connectionId)) return;
+  if (!z.uuid().safeParse(connectionId).success) return;
   const supabase = await createClient();
   await supabase.rpc("mark_messages_read", { p_connection_id: connectionId });
 }
@@ -47,7 +48,7 @@ export async function markThreadRead(connectionId: string): Promise<void> {
 /** A 60-second download link for an attachment the caller may read (storage policies decide). */
 export async function getAttachmentUrl(path: string): Promise<{ url: string } | { error: string }> {
   await requireProfile();
-  if (!/^[0-9a-f-]{36}\/[\w.-]{1,200}$/i.test(path)) return { error: "Invalid file." };
+  if (!z.string().regex(/^[0-9a-f-]{36}\/[\w.-]{1,200}$/i).safeParse(path).success) return { error: "Invalid file." };
   const supabase = await createClient();
   const { data, error } = await supabase.storage.from("message-attachments").createSignedUrl(path, 60, { download: true });
   if (error || !data) return { error: "This file is no longer available." };

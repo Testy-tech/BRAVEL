@@ -84,17 +84,17 @@ export function HowItWorks() {
             <ProductMock step={active} />
           </div>
         </div>
-        <ol className="flex flex-col">
+        <ol className="flex min-w-0 flex-col">
           {steps.map((s, i) => (
             <li
               key={s.title}
               data-step
               className={cn(
                 "flex min-h-[60svh] flex-col justify-center border-b border-ink/10 px-4 py-14 transition-opacity duration-500 last:border-b-0 lg:min-h-[80svh] lg:px-12",
-                i === active ? "opacity-100" : "lg:opacity-35",
+                i === active ? "opacity-100" : "lg:opacity-80",
               )}
             >
-              <span className="font-mono text-sm text-ink/50">[ 0{i + 1} ]</span>
+              <span className="font-mono text-sm text-ink/65">[ 0{i + 1} ]</span>
               <h3 className="mt-2 text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05] tracking-[-0.04em] text-ink">{s.title}</h3>
               <p className="mt-3 max-w-sm text-ink/70">{s.body}</p>
               <div className="mt-8 lg:hidden">
@@ -110,14 +110,14 @@ export function HowItWorks() {
 
 /** Illustrated product window. Each step lights up a different part of it. */
 function ProductMock({ step }: { step: number }) {
-  const on = (i: number) => (step === i ? "opacity-100" : "opacity-30");
+  const on = (i: number) => (step === i ? "opacity-100" : "opacity-100 lg:opacity-70");
   return (
     <div aria-hidden="true" className="w-full max-w-[40rem] overflow-hidden border border-ink/15 bg-paper shadow-[0_30px_60px_-30px_rgb(21_21_21/0.35)]">
       <div className="flex items-center gap-2 border-b border-ink/10 px-3 py-2">
         <span className="size-2.5 rounded-full bg-coral" />
         <span className="size-2.5 rounded-full bg-sun" />
         <span className="size-2.5 rounded-full bg-lime" />
-        <span className="ml-auto bg-paper-deep px-2 py-0.5 font-mono text-[0.625rem] text-ink/60">Nigeria · Lagos State</span>
+        <span className="ml-auto bg-paper-deep px-2 py-0.5 font-mono text-[0.625rem] text-ink/65">Nigeria · Lagos State</span>
       </div>
       <div className="grid grid-cols-[1.4fr_1fr]">
         {/* conversation */}
@@ -125,10 +125,10 @@ function ProductMock({ step }: { step: number }) {
           <div className={cn("ml-auto max-w-[85%] bg-paper-deep px-3 py-2 text-xs text-ink transition-opacity duration-500", on(0))}>
             My landlord wants me out next week. Is that allowed?
           </div>
-          <div className={cn("max-w-[92%] bg-lime/70 px-3 py-2 text-xs leading-relaxed text-ink transition-opacity duration-500", step >= 1 ? "opacity-100" : "opacity-30")}>
+          <div className={cn("max-w-[92%] bg-lime/70 px-3 py-2 text-xs leading-relaxed text-ink transition-opacity duration-500", step >= 1 ? "opacity-100" : "opacity-100 lg:opacity-70")}>
             Here is what the law in your jurisdiction generally says about notice before recovery of premises
             <sup className="ml-0.5 text-cobalt">[1]</sup> and how courts have read it<sup className="ml-0.5 text-cobalt">[2]</sup>.
-            <span className="mt-2 block font-mono text-[0.5625rem] text-ink/55">General information, not legal advice.</span>
+            <span className="mt-2 block font-mono text-[0.5625rem] text-ink/65">General information, not legal advice.</span>
           </div>
           <div className={cn("flex items-center justify-between gap-2 border border-ink/15 px-3 py-2 transition-opacity duration-500", on(2))}>
             <span className="flex items-center gap-2 text-xs text-ink">
@@ -146,7 +146,7 @@ function ProductMock({ step }: { step: number }) {
         </div>
         {/* sources + consent */}
         <div className="flex flex-col gap-2 p-4">
-          <p className="font-mono text-[0.5625rem] tracking-[0.12em] text-ink/50 uppercase">Sources</p>
+          <p className="font-mono text-[0.5625rem] tracking-[0.12em] text-ink/65 uppercase">Sources</p>
           {[
             { Icon: StatuteIcon, label: "Statute · Lagos State", tone: "bg-sun" },
             { Icon: GavelIcon, label: "Judgment · Court of Appeal", tone: "bg-blush" },
@@ -167,7 +167,7 @@ function ProductMock({ step }: { step: number }) {
           <div className={cn("mt-auto border border-ink/10 p-2 transition-opacity duration-500", on(3))}>
             <p className="text-[0.625rem] text-ink">Share my summary with this lawyer</p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[0.5625rem] text-ink/50">{step === 3 ? "Shared" : "Not shared"}</span>
+              <span className="font-mono text-[0.5625rem] text-ink/65">{step === 3 ? "Shared" : "Not shared"}</span>
               <span className={cn("relative h-4 w-7 transition-colors duration-500", step === 3 ? "bg-cobalt" : "bg-ink/20")}>
                 <span className={cn("absolute top-0.5 size-3 bg-paper transition-all duration-500", step === 3 ? "left-3.5" : "left-0.5")} />
               </span>

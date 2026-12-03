@@ -77,7 +77,7 @@ export function Toolkit() {
                 <Art className="size-full" />
               </div>
             </div>
-            <p className="mt-5 px-4 font-mono text-[0.6875rem] text-ink/45 lg:px-6">{String(index + 1).padStart(2, "0")}</p>
+            <p className="mt-5 px-4 font-mono text-[0.6875rem] text-ink/65 lg:px-6">{String(index + 1).padStart(2, "0")}</p>
             <h3 className="mt-1 px-4 text-xl tracking-[-0.03em] text-ink lg:px-6">{title}</h3>
             <p className="mt-2 max-w-sm px-4 text-sm text-ink/70 lg:px-6">{body}</p>
           </li>

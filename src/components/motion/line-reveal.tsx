@@ -22,7 +22,7 @@ export function LineReveal({ children, className, as: Tag = "h1", delay = 0, onS
       const mm = gsap.matchMedia();
       mm.add(motionOK, () => {
         if (!ref.current) return;
-        const split = SplitText.create(ref.current, { type: "lines", mask: "lines", linesClass: "pb-[0.08em]" });
+        const split = SplitText.create(ref.current, { type: "lines", aria: "none", tag: "span", mask: "lines", linesClass: "pb-[0.08em]" });
         gsap.from(split.lines, {
           yPercent: 105,
           duration: 1,

@@ -65,7 +65,7 @@ export async function SiteFooter() {
       <div className="grid grid-cols-2 gap-8 bg-paper-deep px-4 py-10 sm:grid-cols-4 lg:px-6">
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="eyebrow text-ink/45">{col.title}</h2>
+            <h2 className="eyebrow text-ink/65">{col.title}</h2>
             <ul className="mt-3 flex flex-col gap-1.5">
               {col.links.map((link) => (
                 <li key={link.label}>

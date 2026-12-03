@@ -7,7 +7,7 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-/** Media query used to switch heavy motion off for people who ask for less. */
-export const motionOK = "(prefers-reduced-motion: no-preference)";
+/** Media query used to enable heavy motion on larger screens when people have not asked for less. */
+export const motionOK = "(prefers-reduced-motion: no-preference) and (min-width: 768px)";
 
 export { gsap, ScrollTrigger, SplitText, useGSAP };

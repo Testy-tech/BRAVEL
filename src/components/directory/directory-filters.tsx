@@ -96,7 +96,7 @@ export function DirectoryFilters({ jurisdictionGroups, practiceAreas, languages,
 function Filter({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1 bg-white px-4 pt-3 pb-1 transition-opacity focus-within:bg-paper">
-      <label htmlFor={id} className="font-mono text-[0.625rem] tracking-[0.1em] text-ink/55 uppercase">
+      <label htmlFor={id} className="font-mono text-[0.625rem] tracking-[0.1em] text-ink/65 uppercase">
         {label}
       </label>
       {children}

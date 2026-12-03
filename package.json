@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --remote > src/types/database.ts",
     "check:db": "node scripts/checks/all.mjs",
-    "check:ai": "node scripts/checks/citations.mjs && node scripts/checks/anonymise.mjs && node scripts/checks/client-mode.mjs"
+    "check:ai": "node scripts/checks/citations.mjs && node scripts/checks/anonymise.mjs && node scripts/checks/client-mode.mjs",
+    "check:tools": "node scripts/checks/tools.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
@@ -44,9 +45,13 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lighthouse": "^13.7.0",
     "playwright-core": "^1.65.2",
     "supabase": "^3.1.0",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.3.0 <23"
   }
 }

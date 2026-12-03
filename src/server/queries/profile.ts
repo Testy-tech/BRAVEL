@@ -14,6 +14,7 @@ export type CurrentProfile = {
   fullName: string | null;
   defaultJurisdictionId: string | null;
   onboardingCompleted: boolean;
+  isBlocked: boolean;
 };
 
 /** The verified current user (uses getUser(), which checks the token with Supabase Auth). */
@@ -33,7 +34,7 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, role, full_name, default_jurisdiction_id, onboarding_completed")
+    .select("id, role, full_name, default_jurisdiction_id, onboarding_completed, is_blocked")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -47,6 +48,7 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
     fullName: data.full_name,
     defaultJurisdictionId: data.default_jurisdiction_id,
     onboardingCompleted: data.onboarding_completed,
+    isBlocked: data.is_blocked,
   };
 });
 

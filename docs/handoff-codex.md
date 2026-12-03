@@ -1,5 +1,11 @@
 # Hand-over to Codex: finish the launch plan
 
+> **Continuation status:** G, H and I are implemented and locally committed. Phase J hardening,
+> deployment configuration and automated verification are implemented. No push or deployment
+> has occurred. The original handoff below is retained as history, not the current task list.
+> Read [launch-readiness.md](launch-readiness.md) and the final entry in
+> [progress.md](progress.md) for remaining owner tasks, acceptance gaps and launch instructions.
+
 Read this file first, then `CLAUDE.md`, then `docs/launch-plan.md`. Those two files are the rules
 and the spec. This file tells you where the work stopped and what to watch out for.
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { refresh } from "next/cache";
 import { after } from "next/server";
 
@@ -36,11 +37,13 @@ async function requireLawyer() {
 export type ShortlistResult = { status: "success"; lawyers: DirectoryLawyer[] } | { status: "error"; message: string };
 
 /** Step 2 of the request flow: who could take this matter. Nothing is stored yet. */
-export async function previewShortlist(input: unknown, exclude: string[] = []): Promise<ShortlistResult> {
+export async function previewShortlist(input: unknown, exclude: unknown = []): Promise<ShortlistResult> {
   await requireClient();
   const parsed = requestDetailsSchema.safeParse(input);
   if (!parsed.success) return { status: "error", message: firstIssue(parsed.error) };
-  const skip = new Set(exclude.filter((id) => idSchema.safeParse(id).success));
+  const excluded = z.array(idSchema).max(100).safeParse(exclude);
+  if (!excluded.success) return { status: "error", message: "Invalid excluded lawyers." };
+  const skip = new Set(excluded.data);
   const lawyers = await findLawyers({ jurisdictionId: parsed.data.jurisdictionId, practiceAreaId: parsed.data.practiceAreaId, limit: 5 + skip.size });
   return { status: "success", lawyers: lawyers.filter((l) => !skip.has(l.id)).slice(0, 5) };
 }

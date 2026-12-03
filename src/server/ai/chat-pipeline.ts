@@ -25,6 +25,7 @@ export type ChatStreamEvent =
   | { type: "error"; message: string };
 
 export type PipelineInput = {
+  usageId: string;
   chatId: string;
   userId: string;
   mode: ChatMode;
@@ -109,15 +110,8 @@ async function saveAssistant(chatId: string, content: string, status: "ok" | "no
   return data.id;
 }
 
-async function logUsage(userId: string, kind: ChatMode, calledLlm: boolean, usage?: { input: number; output: number }) {
-  const admin = createAdminClient();
-  await admin.from("ai_usage").insert({
-    user_id: userId,
-    kind,
-    called_llm: calledLlm,
-    input_tokens: usage?.input ?? 0,
-    output_tokens: usage?.output ?? 0,
-  });
+async function logUsage(usageId: string, calledLlm: boolean, usage?: { input: number; output: number }) {
+  await createAdminClient().from("ai_usage").update({ called_llm: calledLlm, input_tokens: usage?.input ?? 0, output_tokens: usage?.output ?? 0 }).eq("id", usageId);
 }
 
 /**
@@ -125,13 +119,13 @@ async function logUsage(userId: string, kind: ChatMode, calledLlm: boolean, usag
  * Claude is never called when no retrieved passage is relevant.
  */
 export async function runChatTurn(input: PipelineInput): Promise<void> {
-  const { chatId, userId, mode, jurisdictionId, question, history, systemPrompt, emit, postCheck } = input;
+  const { chatId, usageId, jurisdictionId, question, history, systemPrompt, emit, postCheck } = input;
 
   emit({ type: "status", stage: "searching" });
   const passages = await retrieve(question, history, jurisdictionId);
 
   if (passages.length === 0) {
-    await logUsage(userId, mode, false);
+    await logUsage(usageId, false);
     const id = await saveAssistant(chatId, noSourcesReply, "no_sources", []);
     emit({ type: "done", message: { id, content: noSourcesReply, status: "no_sources", citations: [] } });
     return;
@@ -164,7 +158,7 @@ export async function runChatTurn(input: PipelineInput): Promise<void> {
     stream.on("text", (text) => emit({ type: "delta", text }));
     final = await stream.finalMessage();
   } catch (error) {
-    await logUsage(userId, mode, true);
+    await logUsage(usageId, true);
     const status = error instanceof Anthropic.APIError ? error.status : undefined;
     console.error("[chat] Claude request failed", status, error instanceof Error ? error.message : error);
     const message =
@@ -176,7 +170,7 @@ export async function runChatTurn(input: PipelineInput): Promise<void> {
     return;
   }
 
-  await logUsage(userId, mode, true, { input: final.usage.input_tokens + (final.usage.cache_read_input_tokens ?? 0), output: final.usage.output_tokens });
+  await logUsage(usageId, true, { input: final.usage.input_tokens + (final.usage.cache_read_input_tokens ?? 0), output: final.usage.output_tokens });
 
   if (final.stop_reason === "refusal") {
     const message = "I can't help with this question. Please rephrase it, or check the sources directly.";

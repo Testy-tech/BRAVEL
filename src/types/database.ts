@@ -1175,6 +1175,25 @@ export type Database = {
           },
         ]
       }
+      rate_limit_buckets: {
+        Row: {
+          hits: number
+          key: string
+          resets_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          hits: number
+          key: string
+          resets_at: string
+        }
+        Update: {
+          hits?: number
+          key?: string
+          resets_at?: string
+        }
+        Relationships: []
+      }
       reports: {
         Row: {
           created_at: string
@@ -1575,6 +1594,10 @@ export type Database = {
           year_of_call: number
         }[]
       }
+      reserve_ai_turn: {
+        Args: { p_kind: string; p_limit: number; p_user: string }
+        Returns: string
+      }
       respond_to_request: {
         Args: { p_accept: boolean; p_reason?: string; p_recipient_id: string }
         Returns: undefined
@@ -1632,6 +1655,10 @@ export type Database = {
       submit_report: {
         Args: { p_message?: string; p_reason?: string; p_target_user?: string }
         Returns: string
+      }
+      take_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_seconds: number }
+        Returns: boolean
       }
       withdraw_consent: { Args: { p_consent_id: string }; Returns: undefined }
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined }

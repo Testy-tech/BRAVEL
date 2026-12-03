@@ -45,6 +45,7 @@ async function SettingsContent() {
 
   return (
     <Reveal on="mount" className="flex flex-col gap-14">
+      {profile.isBlocked ? <p role="status" className="border border-ink/20 bg-sun p-4">Your account is restricted. You can still export your data or complete account deletion below.</p> : null}
       <Section index={1} label="Profile" title="Your name" description="Shown across the platform.">
         <div className="max-w-xl">
           <ProfileForm fullName={profile.fullName ?? ""} email={profile.email} roleLabel={roleLabels[profile.role]} />
