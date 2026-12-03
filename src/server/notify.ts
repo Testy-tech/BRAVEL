@@ -82,7 +82,7 @@ export async function notifyRequestAnswered(recipientId: string, accepted: boole
 export async function notifyConnectionConfirmed(connectionId: string): Promise<void> {
   const admin = createAdminClient();
   const { data: c } = await admin.from("connections").select("client_id, lawyer_id").eq("id", connectionId).maybeSingle();
-  if (!c) return;
+  if (!c?.client_id || !c.lawyer_id) return;
   const { data: people } = await admin.from("profiles").select("id, full_name").in("id", [c.client_id, c.lawyer_id]);
   const nameOf = (id: string) => people?.find((p) => p.id === id)?.full_name ?? "your contact";
   const links = emailLinks();
@@ -107,7 +107,7 @@ export async function notifyConnectionConfirmed(connectionId: string): Promise<v
 export async function notifyNewMessage(connectionId: string, senderId: string): Promise<void> {
   const admin = createAdminClient();
   const { data: c } = await admin.from("connections").select("client_id, lawyer_id").eq("id", connectionId).maybeSingle();
-  if (!c) return;
+  if (!c?.client_id || !c.lawyer_id) return;
   const recipient = senderId === c.client_id ? c.lawyer_id : c.client_id;
   const { data: sender } = await admin.from("profiles").select("full_name").eq("id", senderId).maybeSingle();
   const links = emailLinks();

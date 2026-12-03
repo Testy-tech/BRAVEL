@@ -260,34 +260,40 @@ export type Database = {
       }
       connections: {
         Row: {
-          client_id: string
+          client_id: string | null
           closed_at: string | null
           closed_by: string | null
           created_at: string
           id: string
-          lawyer_id: string
-          request_id: string
+          jurisdiction_id: string | null
+          lawyer_id: string | null
+          practice_area_id: string | null
+          request_id: string | null
           status: Database["public"]["Enums"]["connection_status"]
         }
         ComputedFields: never
         Insert: {
-          client_id: string
+          client_id?: string | null
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
           id?: string
-          lawyer_id: string
-          request_id: string
+          jurisdiction_id?: string | null
+          lawyer_id?: string | null
+          practice_area_id?: string | null
+          request_id?: string | null
           status?: Database["public"]["Enums"]["connection_status"]
         }
         Update: {
-          client_id?: string
+          client_id?: string | null
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
           id?: string
-          lawyer_id?: string
-          request_id?: string
+          jurisdiction_id?: string | null
+          lawyer_id?: string | null
+          practice_area_id?: string | null
+          request_id?: string | null
           status?: Database["public"]["Enums"]["connection_status"]
         }
         Relationships: [
@@ -306,10 +312,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "connections_jurisdiction_id_fkey"
+            columns: ["jurisdiction_id"]
+            isOneToOne: false
+            referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "connections_lawyer_id_fkey"
             columns: ["lawyer_id"]
             isOneToOne: false
             referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connections_practice_area_id_fkey"
+            columns: ["practice_area_id"]
+            isOneToOne: false
+            referencedRelation: "practice_areas"
             referencedColumns: ["id"]
           },
           {
@@ -320,6 +340,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      consent_evidence: {
+        Row: {
+          archived_on: string
+          granted_on: string
+          id: string
+          scope: Database["public"]["Enums"]["consent_scope"]
+          withdrawn_on: string | null
+          wording_version: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_on?: string
+          granted_on: string
+          id?: string
+          scope: Database["public"]["Enums"]["consent_scope"]
+          withdrawn_on?: string | null
+          wording_version: string
+        }
+        Update: {
+          archived_on?: string
+          granted_on?: string
+          id?: string
+          scope?: Database["public"]["Enums"]["consent_scope"]
+          withdrawn_on?: string | null
+          wording_version?: string
+        }
+        Relationships: []
       }
       consents: {
         Row: {
@@ -1091,6 +1139,7 @@ export type Database = {
           default_jurisdiction_id: string | null
           full_name: string | null
           id: string
+          is_blocked: boolean
           onboarding_completed: boolean
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
@@ -1101,6 +1150,7 @@ export type Database = {
           default_jurisdiction_id?: string | null
           full_name?: string | null
           id: string
+          is_blocked?: boolean
           onboarding_completed?: boolean
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -1110,6 +1160,7 @@ export type Database = {
           default_jurisdiction_id?: string | null
           full_name?: string | null
           id?: string
+          is_blocked?: boolean
           onboarding_completed?: boolean
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -1120,6 +1171,62 @@ export type Database = {
             columns: ["default_jurisdiction_id"]
             isOneToOne: false
             referencedRelation: "jurisdictions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reports: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string
+          reporter_id: string | null
+          resolved_at: string | null
+          status: string
+          target_message_id: string | null
+          target_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          status?: string
+          target_message_id?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          status?: string
+          target_message_id?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_message_id_fkey"
+            columns: ["target_message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1284,6 +1391,7 @@ export type Database = {
         }
         Returns: number
       }
+      account_available: { Args: { p_id: string }; Returns: boolean }
       admin_set_verification: {
         Args: {
           p_lawyer_id: string
@@ -1340,6 +1448,7 @@ export type Database = {
         }
         Returns: string
       }
+      erase_account_data: { Args: { p_user: string }; Returns: undefined }
       expire_requests: { Args: Record<PropertyKey, never>; Returns: number }
       has_active_consent: {
         Args: {
@@ -1421,6 +1530,15 @@ export type Database = {
           year_of_call: number
         }[]
       }
+      moderate_report: {
+        Args: {
+          p_block: boolean
+          p_reason: string
+          p_report: string
+          p_status: string
+        }
+        Returns: undefined
+      }
       my_connections: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1461,6 +1579,7 @@ export type Database = {
         Args: { p_accept: boolean; p_reason?: string; p_recipient_id: string }
         Returns: undefined
       }
+      retain_requests: { Args: Record<PropertyKey, never>; Returns: number }
       search_legal_chunks: {
         Args: {
           doc_types?: Database["public"]["Enums"]["legal_doc_type"][]
@@ -1509,6 +1628,10 @@ export type Database = {
           created_at: string
           role: Database["public"]["Enums"]["chat_role"]
         }[]
+      }
+      submit_report: {
+        Args: { p_message?: string; p_reason?: string; p_target_user?: string }
+        Returns: string
       }
       withdraw_consent: { Args: { p_consent_id: string }; Returns: undefined }
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined }

@@ -7,6 +7,7 @@ import { Section } from "@/components/app/section";
 import { Reveal } from "@/components/motion/reveal";
 import { EmailPreferencesForm, type PreferenceRow } from "@/components/settings/email-preferences";
 import { JurisdictionForm } from "@/components/settings/jurisdiction-form";
+import { DataControls } from "@/components/settings/data-controls";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,7 +65,9 @@ async function SettingsContent() {
         </Section>
       )}
 
-      <Section index={profile.role === "platform_admin" ? 3 : 4} label="Account" title="Password" description="We will email you a secure link to set a new password.">
+      <Section index={4} label="Your data" title="Your account, your choice"><DataControls email={profile.email} /></Section>
+
+      <Section index={5} label="Account" title="Password" description="We will email you a secure link to set a new password.">
         <Button variant="outline" asChild>
           <Link href={routes.forgotPassword}>Change password</Link>
         </Button>

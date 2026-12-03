@@ -4,6 +4,7 @@ import { ArrowUpIcon, PaperclipIcon } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { ReportButton } from "@/components/moderation/report-button";
 import { checkFile, uploadToBucket } from "@/components/lawyer/upload";
 import { subscribeAsUser } from "@/lib/supabase/realtime";
 import { cn } from "@/lib/utils";
@@ -257,6 +258,7 @@ export function Thread({
                     </button>
                   ) : null}
                 </div>
+                {!mine && !m.pending ? <ReportButton message={m.id} /> : null}
                 <p className="font-mono text-[0.5625rem] tracking-[0.08em] text-ink/45 uppercase">
                   {m.pending
                     ? "Sending…"

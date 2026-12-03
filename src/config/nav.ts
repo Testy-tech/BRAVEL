@@ -42,7 +42,7 @@ export const features = {
   ask: true,
   templates: true,
   summarise: true,
-  reports: false,
+  reports: true,
 } as const;
 
 const home: NavItem = { href: routes.dashboard, label: "Home", icon: "home" };

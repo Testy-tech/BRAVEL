@@ -1,12 +1,11 @@
-import type { Metadata } from "next";
-
-import { ComingSoonPage } from "@/components/layout/coming-soon-page";
-
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  alternates: { canonical: "/terms" },
-};
-
-export default function TermsPage() {
-  return <ComingSoonPage title="Terms of Service" />;
-}
+import { PolicyPage } from "@/components/legal/policy-page";
+export const metadata={title:"Terms — draft",alternates:{canonical:"/terms"}};
+export default function TermsPage(){return <PolicyPage title="Terms of use" sections={[
+ {title:"Draft status and service",body:"These terms require review and completion by the owner’s Nigerian lawyer before public launch, including the operator’s identity, eligibility, governing law, dispute process and liability provisions. The service provides legal information, research aids and connections with verified lawyers."},
+ {title:"Information is not legal advice",body:"AI answers provide general information or research assistance from the sources shown. They may be incomplete or wrong. Jurisdiction and source coverage matter. Check every cited passage and obtain advice from a qualified lawyer about an individual matter. Using the service or sending a request does not itself create a lawyer–client relationship."},
+ {title:"Lawyer verification and connections",body:"Verification means the platform reviewed specified enrolment and professional documents. It is not a guarantee of competence, availability, outcome or continuing good standing. Lawyers and clients agree the scope, fees and professional relationship separately. No paid placement or platform payment system is currently provided."},
+ {title:"Consent and acceptable use",body:"Share only information and documents you are entitled to provide. Obtain any required permission. Do not harass others, impersonate a professional, submit fraudulent credentials, bypass access controls or use the service for unlawful activity. Sharing summaries, conversations and contacts follows separate consent steps. Withdrawals remove future platform access but cannot recall copies already received."},
+ {title:"Templates and summaries",body:"Sample templates are unreviewed drafting worksheets, not ready-to-use legal instruments. A lawyer must check applicable law, facts, deadlines, form and service requirements. Case summaries are reading aids with references checked for existence, not guarantees that each legal interpretation is correct. Scanned or unnumbered judgments may be unsupported."},
+ {title:"Reporting and restrictions",body:"Use Report profile or Report message to raise concerns. Administrators review reports and may restrict accounts from messaging and matching. The owner must publish a support and appeal process before launch. Misuse of the reporting system is not permitted."},
+ {title:"Privacy, availability and final terms",body:"The draft privacy policy explains current processing, providers, consent and deletion. Features depend on service availability, AI credit and the loaded legal corpus. This draft makes no service-level or legal-outcome guarantee. Final rights, responsibilities, cancellation terms and changes to these terms require legal review before public launch."},
+ ]}/>;}

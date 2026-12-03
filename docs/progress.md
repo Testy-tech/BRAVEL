@@ -345,6 +345,22 @@
 - Live summary quality remains unverified until Anthropic credit is added. Unnumbered/scanned
   judgments are rejected rather than assigned invented paragraph references.
 
+### Phase I: data rights, reports and retention, 2026-12-03
+
+- Applied 0012 and follow-up 0013 (concurrent upload/deletion guards); regenerated types.
+- Settings exports paginated account records and one-hour links to owned files. Email-confirmed
+  deletion removes storage before Auth deletion, closes conversations and removes their messages.
+  Remaining parties see “Deleted user”; consent evidence retains scope/version/dates without IDs.
+- Reports on profiles/messages reach the admin queue. Only admins moderate; blocked accounts
+  cannot message, upload or enter new connections, and blocked lawyers are removed from matching.
+- Privacy/terms are product-specific drafts, explicitly awaiting owner/legal approval. They
+  describe providers, regex limits, sharing, rights and retention without claiming EU-only AI processing.
+- `/api/cron/retention` checks CRON_SECRET and removes expired/withdrawn requests older than
+  twelve months; scheduled invocation is configured in Phase J. Summariser uploads are never stored.
+- Checks: 18/18 database cases; browser export excludes an unrelated user, and full email-confirmed
+  deletion removes the temporary Auth account and attachment and leaves the correct marker.
+  Lint, typecheck and production build pass. No owner account was changed.
+
 ## Later
 
 

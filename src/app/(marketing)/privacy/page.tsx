@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
-
-import { ComingSoonPage } from "@/components/layout/coming-soon-page";
-
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  alternates: { canonical: "/privacy" },
-};
-
-export default function PrivacyPage() {
-  return <ComingSoonPage title="Privacy Policy" />;
-}
+import { PolicyPage } from "@/components/legal/policy-page";
+export const metadata={title:"Privacy policy — draft",alternates:{canonical:"/privacy"}};
+export default function PrivacyPage(){return <PolicyPage title="Privacy policy" sections={[
+ {title:"Who operates the service",body:"The operator’s legal identity, privacy contact, lawful bases and complaint routes must be completed by the owner and reviewed for the Nigeria Data Protection Act 2023 and GDPR before launch. This draft describes the current product; it does not claim compliance certification."},
+ {title:"Information we hold",body:"We hold account and jurisdiction details, lawyer profiles and verification documents, requests, consent records, connections, messages and uploaded attachments. We also hold your research conversations, saved drafts, saved case summaries, notification preferences, reports and minimal service usage records. We do not use this information to train our own AI models."},
+ {title:"AI and personal details",body:"Client questions and uploaded judgments pass through a best-effort anonymisation step before text goes to the AI provider. It recognises many names, email addresses, phone numbers and street addresses, but can miss uncued names, unusual formats and other identifying context. Remove sensitive information yourself. The replacement map is kept only during the request and is not stored or sent to the model. Client chat text and saved summaries are stored in anonymised form. Research questions should also avoid unnecessary personal information. Anthropic processes model requests; Voyage processes retrieval queries for embeddings. Provider terms, processing locations and transfer safeguards need the owner’s review before launch."},
+ {title:"Sharing with lawyers",body:"A request summary is shared only after you select lawyers and agree. Sharing an Ask conversation has a separate, initially unticked opt-in. Contact details are shared after both parties accept the connection and the client explicitly consents. Withdrawing consent removes future access in the service immediately; it cannot recall information a recipient has already seen or downloaded. Consent wording versions and dates are recorded."},
+ {title:"Storage and service providers",body:"The application database and file storage use the EU-hosted Supabase project. This does not mean every provider processes data only in the EU. Netlify hosts the application and Resend handles transactional email when configured. Authentication email is handled by Supabase and its configured SMTP provider. The final policy must identify processor agreements, locations and transfer safeguards before public launch."},
+ {title:"Retention",body:"Expired or withdrawn requests older than twelve months are deleted by the scheduled retention job once deployed. Consent records removed with a request or account become unlinkable evidence containing scope, wording version and dates only. Uploaded summariser PDFs are processed in memory and never stored. A generated summary is saved only if requested. Other account records remain until deletion; final periods for messages, moderation records, logs and backups must be approved before launch."},
+ {title:"Your data and deletion",body:"Settings offers a JSON account export with one-hour download links for your uploaded files. Account deletion requires typing your email and confirming. It removes the account, personal records, files and connected conversations; other parties see a closed ‘Deleted user’ marker. Unlinkable consent evidence remains. Deletion from provider backups and external recipients is subject to the final reviewed retention process. Use the operator’s privacy contact once published for other rights requests."},
+ {title:"Security and cookies",body:"Session cookies keep you signed in. Access is restricted by role, record ownership and active consent. Private files use expiring links. No system can guarantee absolute security. Avoid sharing information that the service does not need. The final notice must list any additional analytics or tracking before those tools are enabled."},
+ ]}/>;}

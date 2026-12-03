@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ReportButton } from "@/components/moderation/report-button";
 import { Section } from "@/components/app/section";
 import { LawyerAvatar } from "@/components/directory/lawyer-avatar";
 import { VerifiedBadge } from "@/components/lawyer/verified-badge";
@@ -91,6 +92,8 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
           </p>
         </aside>
       </header>
+
+      {viewer.id !== lawyer.id ? <ReportButton targetUser={lawyer.id} /> : null}
 
       <Reveal className="flex flex-col gap-14">
         {lawyer.bio ? (
